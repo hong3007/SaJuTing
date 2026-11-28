@@ -95,6 +95,10 @@ summary::-webkit-details-marker { display: none; }
 .sub { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
 .kakao { background: #fff7c7; border: 2px dashed #ffd84d; border-radius: 18px; padding: 12px 14px; margin-top: 14px; }
 .kakao b { font: 22px var(--display); word-break: break-all; }
+.kakao small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+.kakao.wait { background: #f4efff; border-color: #c9b6ff; }               /* 오픈채팅 현황: 기다리는 중 */
+.dots::after { content: ''; animation: dots 1.4s steps(4) infinite; }
+@keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
 .pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin-top: 12px; }
 .pillars .lbl { font-size: 12px; color: var(--muted); }
 .ch { border-radius: 14px; font: 21px var(--display); padding: 6px 0 4px; margin-top: 4px; }
@@ -467,11 +471,13 @@ function item(c) {
        ${c.chat_code ? '<p class="hint">참여코드는 [오픈채팅 들어가기]를 누를 때 복사돼요. 들어갈 때 붙여 넣으세요.</p>' : ''}
        ${c.reported ? '<p class="hint">링크가 안 열린다고 알렸어요. 상대가 고치면 여기에 새 링크가 떠요.</p>'
          : `<button type="button" class="link" data-act="report" data-i="${c.i}">링크가 안 열려요</button>`}`
-    : c.can_open ? '' : '<p class="hint">💌 매칭 성공! 상대가 오픈채팅을 열어 주면 여기에 [오픈채팅 들어가기]가 떠요.</p>';
+    : c.can_open ? '' : `<div class="kakao wait">⏳ ${esc(c.nickname)}님이 오픈채팅 열어 주길 기다리는 중<span class="dots"></span>
+       <small>열어 주면 여기에 [오픈채팅 들어가기]랑 참여코드가 바로 떠요</small></div>`;
   const mine = !c.can_open ? ''
-    : c.opened_by_me ? '<p class="hint">💬 내 오픈채팅을 열어 줬어요. 상대가 들어오길 기다려요.</p>'
-    : `<button class="special" data-act="open" data-i="${c.i}">✨ 오픈채팅 열어 주기</button>
-       <p class="hint">열어 줘야 상대가 연락할 수 있어요. 열어 줄지는 내가 정해요 😎</p>`;
+    : c.opened_by_me ? `<div class="kakao">💬 내 오픈채팅을 열어 줬어요<small>${esc(c.nickname)}님 화면에 [오픈채팅 들어가기]가 떴어요. 카톡에서 대화가 시작되길 기다려요</small></div>`
+    : `<div class="kakao wait">⏳ ${esc(c.nickname)}님은 내가 열어 주길 기다리는 중<span class="dots"></span>
+       <small>열어 줘야 상대가 연락할 수 있어요. 열어 줄지는 내가 정해요 😎</small></div>
+       <button class="special" data-act="open" data-i="${c.i}">✨ 오픈채팅 열어 주기</button>`;
   const action = c.matched ? theirs + mine + share
     : c.liked_by_me ? '<p class="hint">상대도 [연락하기]를 누르면 매칭돼요. 14일 동안 답이 없으면 사라지고 다시 보낼 수 있어요. 마음이 바뀌면 위의 ✕로 취소해요.</p>'
     : `<button data-act="like" data-i="${c.i}">연락하기 💌</button>`;
@@ -1005,7 +1011,13 @@ jwt ? afterKakao() : show();
 </body>
 </html>
 <script>
-// 시험 페이지 전용: 주소 끝에 #match / #like 를 붙이면 효과를 바로 볼 수 있다 (실제 화면에는 없음)
+// 시험 페이지 전용 (실제 화면에는 없음)
+//  #match / #like : 효과 바로 보기
+//  #as=... : 검사용 프로필로 들어가기 (그 브라우저의 로그인이 검사 프로필로 바뀜. 돌아가려면 [이미 계정이 있어요])
 if (location.hash === '#match') fxMatch('우직한산', 92);
 if (location.hash === '#like') fxLike(88);
+if (location.hash.startsWith('#as=')) {
+  try { save(JSON.parse(decodeURIComponent(location.hash.slice(4)))); } catch (e) { alert('검사 프로필 링크가 이상해요'); }
+  location.replace(location.pathname);
+}
 </script>
