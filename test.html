@@ -108,6 +108,7 @@ summary::-webkit-details-marker { display: none; }
 .kakao.warn { background: #fff0f3; border-color: var(--minus); color: var(--minus); font-weight: 700; }
 .chatin input { margin-top: 8px; }
 .chatin button { margin-top: 10px; }
+.dots { display: inline-block; width: 1.4em; text-align: left; }   /* 점 자리 폭 고정: 점 개수가 바뀌어도 상자 크기가 그대로 */
 .dots::after { content: ''; animation: dots 1.4s steps(4) infinite; }
 @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
 .pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin-top: 12px; }
