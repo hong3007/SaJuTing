@@ -68,6 +68,9 @@ input, select { width: 100%; min-width: 0; padding: 10px 12px; border: 2px solid
    폰에서 고를 때 뜨는 목록 창은 폰이 직접 그려서 글씨체를 바꿀 수 없다 */
 select, option, input:not([type="checkbox"]), label, #notice { font-family: var(--display); font-weight: 400; }
 select, input:not([type="checkbox"]) { font-size: 16px; }
+input[aria-invalid="true"] { border-color: var(--minus); background: #fff0f3; animation: badinput .35s; }   /* 잘못 넣은 칸 */
+input[aria-invalid="true"]:focus { border-color: var(--minus); box-shadow: 0 0 0 4px #ffd6e0; }
+@keyframes badinput { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px #ffe0ef; }
 button { display: block; width: 100%; margin: 16px 0 0; padding: 13px; border: 0; border-radius: 999px; cursor: pointer;
   background: linear-gradient(135deg, #ff7eb6, #ff9f7a); color: #fff; font: 17px var(--display); box-shadow: 0 5px 0 #e85b97; transition: transform .08s, box-shadow .08s; }
@@ -863,9 +866,15 @@ $('#chatform').addEventListener('submit', async e => {
       catch (err) { msg(err.message, true); }
     }
     $('#mychat').open = false; await refresh();
-  } catch (err) { msg(err.message, true); }
+  } catch (err) {
+    msg(err.message, true);
+    // 틀린 칸을 빨갛게 (2026-11-29 사용자 요청). 다시 입력하면 원래대로
+    const bad = /참여코드/.test(err.message) ? f.chat_code : /링크/.test(err.message) ? f.chat_url : null;
+    if (bad) { bad.setAttribute('aria-invalid', 'true'); bad.focus(); }
+  }
   btn.disabled = false;
 });
+$('#chatform').addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
 
 // 카카오 로그인: Supabase가 카카오 로그인 화면으로 보냈다가 이 페이지로 돌려보낸다
 function kakaoGo() {
