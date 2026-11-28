@@ -18,7 +18,8 @@ a { color: var(--accent); }
 </style>
 </head>
 <body><main>
-<p><a href="./">← SaJuTing으로 돌아가기</a></p>
+<p id="back"><a href="./">← SaJuTing으로 돌아가기</a></p>
+<script>if (window !== top) document.getElementById('back').hidden = true;   // 앱 팝업 안에서는 [닫기]로 닫는다</script>
 <h1>개인정보 처리방침</h1>
 <p class="muted">시행일 2026년 11월 29일 · 운영 말복이의코드방앗간 (개인, 무료 베타 서비스)</p>
 <p>SaJuTing은 사주 × MBTI 궁합으로 서로 맞는 사람을 이어 주는 무료 서비스예요. 꼭 필요한 정보만 받고, 받은 정보는 아래 목적에만 씁니다.</p>
