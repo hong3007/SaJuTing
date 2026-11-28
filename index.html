@@ -457,6 +457,7 @@ function sajuView(saju, mbti, friend) {
     <h3>${friend ? '어떤' : '나는 어떤'} 사람? <small class="muted">${esc(rd.type)}</small></h3><p class="read">${esc(rd.me)}</p><p class="read">${esc(rd.tmi)}</p>
     <h3>연애 스타일</h3>${lis(rd.style)}
     <h3>이런 사람 만나야 함</h3>${lis(rd.meet)}
+    <h3>💍 결혼하면?</h3>${lis(rd.marry)}
     <p class="hint">⚠️ ${esc(rd.avoid)}</p>
     <p class="hint">${friend ? '' : '추천 목록 사주 칸 색으로 상대 기운 확인 가능: 초록 목 · 빨강 화 · 노랑 토 · 회색 금 · 파랑 수. '}재미로 보는 풀이임!</p>
     <h3>${friend ? '' : '내 '}사주 8글자 <small class="muted">${esc(mbti || 'MBTI 모름')}</small></h3>${pillarsHtml(saju)}`;
