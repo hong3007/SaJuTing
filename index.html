@@ -72,6 +72,7 @@ button:active { transform: translateY(3px); box-shadow: 0 2px 0 #e85b97; }
 button:disabled { opacity: .5; }
 button.ghost { background: #fff; color: var(--accent); border: 2px solid #ffc6de; box-shadow: 0 4px 0 var(--shadow); }
 button.link { background: none; box-shadow: none; color: var(--muted); font: 13px system-ui, sans-serif; text-decoration: underline; width: auto; margin: 30px auto 0; }
+button.fold { display: block; margin: 14px auto 0; text-decoration: none; }
 .card { background: var(--card); border: 2px solid var(--line); border-radius: 24px; padding: 16px; margin-bottom: 14px; box-shadow: 0 6px 0 var(--shadow); }
 #join > b { font: 20px var(--display); color: var(--purple); }
 .error { color: var(--minus); font-weight: 600; }
@@ -159,6 +160,13 @@ addEventListener('unhandledrejection', e => logErr(String(e.reason?.message || e
     <p id="mSay"></p>
   </section>
 
+  <!-- 모두 보는 통계 (2026-11-29 사용자 요청): 사람들이 연애 사주를 볼 때 나온 일주·MBTI 횟수. 사람 정보 없이 숫자만. 펼칠 때 불러온다 -->
+  <details class="card" id="pub">
+    <summary><b>📊 다들 무슨 사주일까?</b> <small class="muted">· 눌러서 보기</small></summary>
+    <div id="pubbody"><p class="muted">불러오는 중…</p></div>
+    <button type="button" class="link fold">접기 ▲</button>
+  </details>
+
   <!-- 공유받은 링크(?f=사주)로 들어오면 그 친구의 연애 사주를 보여 준다 -->
   <details class="card" id="friend" open hidden></details>
 
@@ -232,11 +240,6 @@ addEventListener('unhandledrejection', e => logErr(String(e.reason?.message || e
     <button type="button" class="link" id="del">내 정보 삭제</button>
     <p class="hint" style="text-align:center">30일 동안 접속하지 않으면 프로필이 자동으로 삭제돼요.</p>
   </section>
-  <!-- 모두 보는 통계 (2026-11-29 사용자 요청): 사람들이 연애 사주를 볼 때 나온 일주·MBTI 횟수. 사람 정보 없이 숫자만. 펼칠 때 불러온다 -->
-  <details class="card" id="pub">
-    <summary><b>📊 다들 무슨 사주일까?</b> <small class="muted">· 눌러서 보기</small></summary>
-    <div id="pubbody"><p class="muted">불러오는 중…</p></div>
-  </details>
   <details class="card" id="dev" hidden>
     <summary><b>🛠 개발자</b></summary>
     <form id="admin">
@@ -454,7 +457,8 @@ function sajuView(saju, mbti, friend) {
     <h3>이런 사람 만나야 함</h3>${lis(rd.meet)}
     <p class="hint">⚠️ ${esc(rd.avoid)}</p>
     <p class="hint">${friend ? '' : '추천 목록 사주 칸 색으로 상대 기운 확인 가능: 초록 목 · 빨강 화 · 노랑 토 · 회색 금 · 파랑 수. '}재미로 보는 풀이임!</p>
-    <h3>${friend ? '' : '내 '}사주 8글자 <small class="muted">${esc(mbti || 'MBTI 모름')}</small></h3>${pillarsHtml(saju)}`;
+    <h3>${friend ? '' : '내 '}사주 8글자 <small class="muted">${esc(mbti || 'MBTI 모름')}</small></h3>${pillarsHtml(saju)}
+    <button type="button" class="link fold">접기 ▲</button>`;
   return { rd, fs, nick, body };
 }
 // 공유 링크: ?f=사주 글자 번호(36진수 한 글자씩) &m=MBTI &n=닉네임. 생년월일 숫자는 안 넣지만 사주 글자로 날짜를 거꾸로 짐작할 수는 있다 (본인이 공유할 때만 만들어짐)
@@ -703,6 +707,11 @@ $('#devbtn').addEventListener('click', () => {                        // 오른�
 $('#dev').addEventListener('toggle', () => $('#devinfo').textContent = devInfo());
 $('#devcopy').addEventListener('click', () => copy(devInfo(), '진단 정보를 복사했어요. Claude에게 붙여 넣으세요'));
 
+// 펼친 카드 맨 아래 [접기 ▲]: 닫고 카드 머리로 돌아간다
+document.addEventListener('click', e => {
+  const d = e.target.closest('.fold')?.closest('details'); if (!d) return;
+  d.open = false; d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
 // 모두 보는 통계: 펼칠 때 한 번 불러온다
 const MBTI_ORDER = ['ISTJ', 'ISFJ', 'INFJ', 'INTJ', 'ISTP', 'ISFP', 'INFP', 'INTP', 'ESTP', 'ESFP', 'ENFP', 'ENTP', 'ESTJ', 'ESFJ', 'ENFJ', 'ENTJ'];
 $('#pub').addEventListener('toggle', async e => {
