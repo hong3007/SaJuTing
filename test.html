@@ -42,6 +42,7 @@ header { display: flex; align-items: center; gap: 10px; margin: 4px 0 18px; }
 header img { width: 44px; height: 44px; border-radius: 12px; filter: drop-shadow(0 3px 0 var(--shadow)); }
 header h1 { font: 26px/1.1 var(--display); margin: 0; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 header small, .muted, .hint { color: var(--muted); }
+header small { display: block; word-break: keep-all; }   /* 좁은 폰에서 단어 중간에 줄이 안 바뀌게 */
 #kakaologin { background: #fee500; color: #191919; box-shadow: 0 5px 0 #d9c300; }   /* 카카오 로그인 버튼 (카카오 노란색) */
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 #hero .big { display: block; font: 24px/1.35 var(--display); color: var(--purple); margin: 4px 0 8px; }
@@ -54,7 +55,10 @@ button.special { background: linear-gradient(120deg, #a78bfa, #ff5fa2, #ffb020, 
   animation: shine 4s linear infinite; text-shadow: 0 1px 2px #5b3a8a; }   /* 밝은 구간에서도 글자가 보이게 */                              /* ✨[오픈채팅 열어 주기] (여성 쪽만 보이는 특별 버튼) */
 @keyframes shine { to { background-position: 300% 0; } }
 @media (prefers-reduced-motion: reduce) { button.special { animation: none; } }
-#devbtn { flex: none; width: 44px; height: 44px; margin: 0 0 0 auto; padding: 0; background: none; box-shadow: none; opacity: 0; cursor: default; }  /* 숨은 개발자 버튼 (오른쪽 위 빈 곳) */
+/* 오른쪽 위 이름표: 로그인했으면 내 닉네임, 아니면 랜덤 손님 고양이 (2026-11-29) */
+#whoami { margin-left: auto; min-width: 0; max-width: 40%; word-break: keep-all; text-align: center; line-height: 1.25;
+  font: 12px var(--display); color: var(--purple); background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 4px 9px; }
+#devbtn { flex: none; width: 44px; height: 44px; margin: 0 0 0 -8px; padding: 0; background: none; box-shadow: none; opacity: 0; cursor: default; }  /* 숨은 개발자 버튼 (오른쪽 위 빈 곳) */
 .hint { font-size: 13px; margin: 8px 0 0; }
 h2 { font: 20px/1.3 var(--display); margin: 28px 4px 10px; color: var(--purple); }
 h3 { font: 16px/1.4 var(--display); margin: 18px 0 6px; color: var(--purple); }
@@ -267,6 +271,7 @@ addEventListener('unhandledrejection', e => logErr(String(e.reason?.message || e
   <header>
     <img alt="" id="logo">
     <div><h1>SaJuTing</h1><small>사주 × MBTI 궁합 소개팅 💘 베타</small></div>
+    <span id="whoami" aria-label="지금 접속한 이름"></span>
     <button type="button" id="devbtn" tabindex="-1" aria-hidden="true"></button>
   </header>
   <p id="notice" class="card" hidden></p>
@@ -642,7 +647,17 @@ function fxNews() {
 
 // 화면 상태: 첫 화면(#hero) → [지금 해 보기] 생일 입력 → 내 연애 사주 미리보기 → [카카오로 시작하기]
 //           / 카카오에서 돌아옴(가입 칸 열림) / 가입 후(홈)
+// 손님 이름: 이 브라우저에서 처음 한 번 정하고 계속 같은 이름
+function guestName() {
+  const K = 'sajuting.guest';
+  try { const g = localStorage.getItem(K); if (g) return g; } catch {}
+  const acts = ['낮잠 자는', '츄르 먹는', '꾹꾹이 하는', '박스에 숨은', '식빵 굽는', '우다다 하는', '창밖 구경하는', '기지개 켜는', '골골송 부르는', '하품하는', '꼬리 흔드는', '털 고르는'];
+  const g = acts[Math.floor(Math.random() * acts.length)] + ' 고양이';
+  try { localStorage.setItem(K, g); } catch {}
+  return g;
+}
 function show(justJoined) {
+  $('#whoami').textContent = me ? '😺 ' + me.nickname : '🐾 ' + guestName();
   const fresh = !me && !jwt && !peek && !trying;
   $('#hero').hidden = !fresh; $('#start').hidden = !!(me || jwt) || !peek;
   join.hidden = !!me || fresh; home.hidden = !me;
