@@ -651,8 +651,11 @@ function fxNews() {
 function guestName() {
   const K = 'sajuting.guest';
   try { const g = localStorage.getItem(K); if (g) return g; } catch {}
-  const acts = ['낮잠 자는', '츄르 먹는', '꾹꾹이 하는', '박스에 숨은', '식빵 굽는', '우다다 하는', '창밖 구경하는', '기지개 켜는', '골골송 부르는', '하품하는', '꼬리 흔드는', '털 고르는'];
-  const g = acts[Math.floor(Math.random() * acts.length)] + ' 고양이';
+  // 어떻게·어디서 10 × 무엇을 12 = 120가지 (2026-11-29 사용자: "앞말 100개 이상, 조합으로"). 어느 둘을 붙여도 말이 되게 고름
+  const how = ['몰래', '신나게', '열심히', '눈치 보며', '새벽에', '햇살 아래서', '소파 위에서', '이불 속에서', '창가에서', '조용히'];
+  const act = ['낮잠 자는', '츄르 먹는', '꾹꾹이 하는', '식빵 굽는', '우다다 하는', '기지개 켜는', '골골송 부르는', '하품하는', '꼬리 흔드는', '털 고르는', '사냥 놀이 하는', '박스 탐험하는'];
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const g = pick(how) + ' ' + pick(act) + ' 고양이';
   try { localStorage.setItem(K, g); } catch {}
   return g;
 }
