@@ -311,7 +311,9 @@ async function rpc(fn, body, token) {
 }
 // 로그인 안 한 사람도 세는 하루 집계 (숫자만). 실패해도 화면에는 영향 없음
 // keepalive: 카카오 로그인으로 페이지를 떠나는 순간에도 보냄 (집계에만 씀)
-const hit = k => fetch(SB + 'hit', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ k }), keepalive: true }).catch(() => {});
+// 관리자 탭을 한 번이라도 연 브라우저(개발자 본인)는 세지 않는다 (2026-11-29 사용자: "내가 들어가는 거 잡히고 있나")
+const DEV = 'sajuting.dev', isDev = () => { try { return localStorage.getItem(DEV) === '1'; } catch { return false; } };
+const hit = k => isDev() ? null : fetch(SB + 'hit', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ k }), keepalive: true }).catch(() => {});
 // 같은 브라우저에서 하루 한 번만 센다 (새로고침·다시 누르기로 숫자가 부풀지 않게). 저장소를 못 쓰면 그냥 센다
 function once(k) {
   try {
@@ -757,6 +759,7 @@ const admin = $('#admin'), F = admin.elements, KEYS = ['top', 'like_limit', 'reg
 async function adminCall(act, val) {
   const r = await rpc('admin', { pw: F.pw.value, act, val: val || {} });
   if (r.error) throw new Error(r.error);
+  try { localStorage.setItem(DEV, '1'); } catch {}                    // 이 브라우저는 이제 통계에서 빠짐
   const t = r.stats;
   const top = (title, pre, name) => {                                 // 결과 통계 TOP 10 (누적)
     const rows = Object.entries(r.hits || {}).filter(([k]) => k.startsWith(pre)).sort((a, b) => b[1].total - a[1].total).slice(0, 10);
