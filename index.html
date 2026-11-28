@@ -100,6 +100,14 @@ summary::-webkit-details-marker { display: none; }
 .els { display: flex; gap: 4px; margin-top: 8px; }
 .els span { flex: 1; text-align: center; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 0; }
 .els span.zero { opacity: .35; }
+.mgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+.mgrid div { border-radius: 12px; padding: 7px 0 5px; text-align: center; font: 15px var(--display); color: #7a5cc7;
+  background: color-mix(in srgb, #b18cff calc(var(--p) * 100%), #f6f1ff); }
+.mgrid div.hot { color: #fff; }
+.mgrid small { display: block; font: 11px system-ui, sans-serif; opacity: .85; }
+.bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+.bar > span:first-child { width: 4.5em; flex: none; font-weight: 700; }
+.bar i { display: block; height: 14px; border-radius: 99px; min-width: 4px; }
 ul { list-style: none; padding: 0; margin: 8px 0 0; }
 li { display: flex; gap: 10px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 14px; }
 li .pts { width: 2.6em; flex: none; text-align: right; font: 15px var(--display); }
@@ -224,6 +232,11 @@ addEventListener('unhandledrejection', e => logErr(String(e.reason?.message || e
     <button type="button" class="link" id="del">내 정보 삭제</button>
     <p class="hint" style="text-align:center">30일 동안 접속하지 않으면 프로필이 자동으로 삭제돼요.</p>
   </section>
+  <!-- 모두 보는 통계 (2026-11-29 사용자 요청): 사람들이 연애 사주를 볼 때 나온 일주·MBTI 횟수. 사람 정보 없이 숫자만. 펼칠 때 불러온다 -->
+  <details class="card" id="pub">
+    <summary><b>📊 다들 무슨 사주일까?</b> <small class="muted">· 눌러서 보기</small></summary>
+    <div id="pubbody"><p class="muted">불러오는 중…</p></div>
+  </details>
   <details class="card" id="dev" hidden>
     <summary><b>🛠 개발자</b></summary>
     <form id="admin">
@@ -689,6 +702,33 @@ $('#devbtn').addEventListener('click', () => {                        // 오른�
 });
 $('#dev').addEventListener('toggle', () => $('#devinfo').textContent = devInfo());
 $('#devcopy').addEventListener('click', () => copy(devInfo(), '진단 정보를 복사했어요. Claude에게 붙여 넣으세요'));
+
+// 모두 보는 통계: 펼칠 때 한 번 불러온다
+const MBTI_ORDER = ['ISTJ', 'ISFJ', 'INFJ', 'INTJ', 'ISTP', 'ISFP', 'INFP', 'INTP', 'ESTP', 'ESFP', 'ENFP', 'ENTP', 'ESTJ', 'ESFJ', 'ENFJ', 'ENTJ'];
+$('#pub').addEventListener('toggle', async e => {
+  if (!e.target.open || e.target.dataset.done) return;
+  try { drawPub(await rpc('public_stats', {})); e.target.dataset.done = 1; }
+  catch { $('#pubbody').innerHTML = '<p class="muted">통계를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요</p>'; }
+});
+function drawPub(h) {
+  const get = k => +h[k] || 0, pct = (n, all) => all ? Math.round(n / all * 100) : 0;
+  const ilju = Array.from({ length: 60 }, (_, i) => [i, get('ilju:' + i)]), iljuAll = ilju.reduce((a, [, n]) => a + n, 0);
+  const mbtiAll = MBTI_ORDER.reduce((a, m) => a + get('mbti:' + m), 0), mbtiMax = Math.max(1, ...MBTI_ORDER.map(m => get('mbti:' + m)));
+  if (!iljuAll) return $('#pubbody').innerHTML = '<p class="muted">아직 모인 결과가 없어요. 첫 번째 주인공이 돼 보세요 🔮</p>';
+  const el = [0, 0, 0, 0, 0]; for (const [i, n] of ilju) el[(i % 10) >> 1] += n;   // 일간(나 자신)의 오행
+  const elMax = Math.max(...el), name = ['나무', '불', '흙', '쇠', '물'];
+  const top = ilju.filter(([, n]) => n).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([i, n], rank) => {
+    const nk = Saju.nickname(Saju.unpack([[0, 0], [0, 0], [i % 10, i % 12]]));
+    return `<li><span class="pts">${rank + 1}</span><span>${nk.emoji} <b>${'갑을병정무기경신임계'[i % 10]}${'자축인묘진사오미신유술해'[i % 12]}일주</b> ${esc(nk.text)}<br><small class="muted">${n}번 · ${pct(n, iljuAll)}%</small></span></li>`;
+  }).join('');
+  $('#pubbody').innerHTML = `<p class="hint">지금까지 연애 사주가 <b>${iljuAll}번</b> 나왔어요. 생일·이름 없이 숫자만 모아요</p>
+    <h3>나는 어떤 기운? <small class="muted">태어난 날의 오행</small></h3>
+    ${el.map((n, e) => `<div class="bar"><span>${Saju.EL[e]}(${name[e]})</span><i class="e${e}" style="width:${Math.max(2, n / elMax * 70)}%;background:var(--${['wood', 'fire', 'earth', 'metal', 'water'][e]})"></i><small class="muted">${pct(n, iljuAll)}%</small></div>`).join('')}
+    <h3>많이 나온 일주 TOP 10</h3><ul>${top}</ul>
+    <h3>MBTI 지도 <small class="muted">${mbtiAll}번 골랐어요</small></h3>
+    <div class="mgrid">${MBTI_ORDER.map(m => { const n = get('mbti:' + m), p = n / mbtiMax;
+      return `<div class="${p > .55 ? 'hot' : ''}" style="--p:${p.toFixed(2)}">${m}<small>${pct(n, mbtiAll)}%</small></div>`; }).join('')}</div>`;
+}
 
 // 관리자 설정: 비밀번호는 서버만 안다 (화면 코드에 없음). 처음 [열기] → 현황·설정, 다시 누르면 [저장]
 const admin = $('#admin'), F = admin.elements, KEYS = ['top', 'like_limit', 'register_limit', 'notice'];
