@@ -15,7 +15,7 @@
   // 궁합 점수표: 사용자가 정할 가중치. 기본 50점에서 더하고 뺀다.
   const W = {
     base: 50,
-    ganHap: 15, ganSaeng: 8, ganSame: 3, ganGeuk: -6,                 // 일간(나 자신)끼리
+    ganHap: 15, ganSaeng: 8, ganSame: 3, ganGeuk: 0,                  // 일간(나 자신)끼리. 상극은 서로 연인 별이라 끌림·다툼 반반 (2026-11-29 -6 → 0)
     dayHap: 12, daySamHap: 8, dayChung: -12, dayWonjin: -8,           // 일지(배우자 자리)끼리
     yearHap: 6, yearSamHap: 6, yearChung: -6, yearWonjin: -4,         // 띠끼리
     fill: 4, fillMax: 12,                                             // 부족한 오행을 상대가 채워 줌
@@ -99,7 +99,8 @@
     if ((ga - gb + 10) % 10 === 5) add(W.ganHap, `천간합(${name(ga)}·${name(gb)}) → 첫눈에 끌리는 짝임`);
     else if ((ea + 1) % 5 === eb || (eb + 1) % 5 === ea) add(W.ganSaeng, `일간 ${EL[ea]}·${EL[eb]} 상생 → 서로 살려 주는 사이임`);
     else if (ea === eb) add(W.ganSame, `둘 다 ${EL[ea]} 일간 → 성향 비슷해서 편함`);
-    else add(W.ganGeuk, `일간 ${EL[ea]}·${EL[eb]} 상극 → 부딪히기 쉬움 주의`);
+    // 상극 = 한쪽에게 상대가 재성, 다른 쪽에게 관성: 전통적으로 연인·배우자를 뜻하는 별이라 끌림이 강하지만 주도권 다툼도 생김
+    else add(W.ganGeuk, `일간 ${EL[ea]}·${EL[eb]} → 서로에게 연인 별(재성·관성)이라 끌림 강함. 대신 주도권 다툼 주의`);
 
     const rel = { hap: '육합', samHap: '삼합', chung: '충', wonjin: '원진' };
     const feel = { hap: '찰떡 궁합임', samHap: '잘 통하는 사이임', chung: '충돌 주의', wonjin: '사소한 오해 주의' };
@@ -117,15 +118,23 @@
     return { score: Math.max(0, Math.min(100, s)), reasons: out };
   }
 
-  // ponytail: 성향 축 단순 규칙. 사용자가 고른 MBTI 궁합표(16×16)가 오면 표로 교체
+  // MBTI 궁합 (2026-11-29 교체): 한국에서 가장 널리 퍼진 MBTI 궁합표(천생연분·좋음·무난·별로·최악 5단계)를 규칙으로 옮김.
+  // 과학적 근거는 약함(학계는 유형이 관계 만족도를 직접 예측하지 못한다고 봄) → 재미용. 사주 60% : MBTI 40%는 그대로
+  const MBTI_BEST = {                                                  // 천생연분 (서로 대칭)
+    INFP: ['ENFJ', 'ENTJ'], ENFP: ['INFJ', 'INTJ'], INFJ: ['ENFP', 'ENTP'], ENFJ: ['INFP', 'ISFP'],
+    INTJ: ['ENFP', 'ENTP'], ENTP: ['INFJ', 'INTJ'], INTP: ['ENTJ', 'ESTJ'], ENTJ: ['INFP', 'INTP'],
+    ISFP: ['ENFJ', 'ESFJ', 'ESTJ'], ESFP: ['ISFJ', 'ISTJ'], ISTP: ['ESFJ', 'ESTJ'], ESTP: ['ISFJ', 'ISTJ'],
+    ISFJ: ['ESFP', 'ESTP'], ESFJ: ['ISFP', 'ISTP'], ISTJ: ['ESFP', 'ESTP'], ESTJ: ['INTP', 'ISFP', 'ISTP'],
+  };
   function mbtiScore(a, b) {
     if (!/^[EI][NS][TF][JP]$/.test(a) || !/^[EI][NS][TF][JP]$/.test(b)) return null;
-    const out = []; let s = 50;
-    if (a[1] === b[1]) { s += 20; out.push({ pts: 20, text: `둘 다 ${a[1] === 'N' ? 'N(직관)' : 'S(감각)'} → 대화 주파수 맞음` }); }
-    else { s -= 10; out.push({ pts: -10, text: 'N·S 달라서 관심사 엇갈릴 수 있음' }); }
-    if (a[0] !== b[0]) { s += 10; out.push({ pts: 10, text: 'E·I 보완 → 밸런스 굿' }); }
-    if (a[2] !== b[2]) { s += 10; out.push({ pts: 10, text: 'T·F 보완 → 서로 부족한 거 채워 줌' }); }
-    if (a[3] !== b[3]) { s += 10; out.push({ pts: 10, text: 'J·P 보완 → 계획파·즉흥파 케미' }); }
+    const nf = t => t[1] === 'N' && t[2] === 'F', out = [];
+    let s;
+    if (MBTI_BEST[a].includes(b)) { s = 95; out.push({ pts: 45, text: `${a}·${b} → MBTI 궁합표 천생연분 조합💙` }); }
+    else if (a[1] === 'N' && b[1] === 'N') { s = 80; out.push({ pts: 30, text: '둘 다 N(직관) → 대화 주파수 잘 맞음' }); }
+    else if (a[1] === 'S' && b[1] === 'S') { s = 65; out.push({ pts: 15, text: '둘 다 S(현실파) → 생활 리듬 잘 맞음' }); }
+    else if (nf(a) || nf(b)) { s = 30; out.push({ pts: -20, text: '감성 NF랑 현실 S → 쓰는 언어가 달라서 번역이 필요한 사이' }); }
+    else { s = 50; out.push({ pts: 0, text: 'N·S 달라서 관심사가 엇갈릴 수 있음. 대신 서로 새로운 세계를 보여 줌' }); }
     return { score: s, reasons: out };
   }
 
