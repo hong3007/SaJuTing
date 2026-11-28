@@ -1007,6 +1007,7 @@ jwt ? afterKakao() : show();
 //  #as=... : 검사용 프로필로 들어가기 (그 브라우저의 로그인이 검사 프로필로 바뀜. 돌아가려면 [이미 계정이 있어요])
 if (location.hash === '#match') fxMatch('우직한산', 92);
 if (location.hash === '#like') fxLike(88);
+if (location.hash === '#out') { save(null); location.replace(location.pathname); }   // 이 브라우저 로그아웃 (내 계정은 그대로, [이미 계정이 있어요]로 다시 들어옴)
 if (location.hash.startsWith('#as=')) {
   try { save(JSON.parse(decodeURIComponent(location.hash.slice(4)))); } catch (e) { alert('검사 프로필 링크가 이상해요'); }
   location.replace(location.pathname);
