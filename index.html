@@ -191,8 +191,9 @@ addEventListener('unhandledrejection', e => logErr(String(e.reason?.message || e
     <label>태어난 시각</label>
     <div class="row">
       <select name="hour" aria-label="시"><option value="">모름</option></select>
-      <select name="minute" aria-label="분"></select>
+      <select name="minute" aria-label="분"><option value="">분 모름</option></select>
     </div>
+    <p class="hint" id="minhint" hidden></p>
     <div class="row">
       <div><label>출생지</label><select name="place"></select></div>
       <div><label>MBTI</label><select name="mbti"><option value="">모름</option></select></div>
@@ -575,20 +576,35 @@ for (let h = 0; h < 24; h++) join.hour.add(new Option(`${h < 12 ? '오전' : '�
 for (let m = 0; m < 60; m++) join.minute.add(new Option(`${m}분`, String(m).padStart(2, '0')));
 const syncMinute = () => join.minute.disabled = !join.hour.value;
 join.hour.addEventListener('change', syncMinute); syncMinute();
+// 분을 모를 때: 실제 해 기준으로 약 30분 당겨 보므로 홀수 시는 분에 따라 시주가 갈린다. 갈릴 때만 알려 준다
+function minuteHint() {
+  const h = join.hour.value, el = $('#minhint');
+  el.hidden = true;
+  if (!h || join.minute.value) return;
+  try {
+    const v = birthOf(), at = m => Saju.calc({ ...v, time: `${h}:${m}` }).pillars[3].ko;
+    const a = at('00'), b = at('59');
+    if (a !== b) {
+      el.textContent = `분을 모르면 ${join.hour.selectedOptions[0].text.replace(/ \(.*\)/, '')} 30분으로 계산해요. 이 시간은 분에 따라 ${a}시 또는 ${b}시로 갈려서, 알면 넣어 주는 게 정확해요`;
+      el.hidden = false;
+    }
+  } catch {}                                                          // 날짜를 아직 다 안 골랐으면 조용히
+}
+join.addEventListener('change', minuteHint);
 join.gender.addEventListener('change', () => join.want.value = join.gender.value === 'M' ? 'F' : 'M');
 
 // 생일 입력은 카카오 로그인으로 페이지를 떠났다 돌아와도 남게 이 기기에 잠깐 둔다 (가입하면 지움)
 const DRAFT = 'sajuting.draft', BIRTH = ['calendar', 'year', 'month', 'day', 'hour', 'minute', 'place', 'mbti'];
 function birthOf() {
   const v = Object.fromEntries(new FormData(join));
-  v.time = v.hour ? `${v.hour}:${v.minute}` : '';
+  v.time = v.hour ? `${v.hour}:${v.minute || '30'}` : '';           // 분 모름 → 그 시의 가운데(30분)로 계산
   v.date = `${v.year}-${String(v.month).padStart(2, '0')}-${String(v.day).padStart(2, '0')}`;
   return v;
 }
 const peekOf = v => { const s = Saju.calc(v); return { s, saju: Saju.unpack(Saju.pack(s)), mbti: v.mbti }; };
 try {                                                                 // 돌아왔을 때 입력·미리보기 되살리기
   const d = JSON.parse(localStorage.getItem(DRAFT));
-  if (d) { for (const k of BIRTH) if (d[k] != null) join[k].value = d[k]; syncMinute(); peek = peekOf(birthOf()); }
+  if (d) { for (const k of BIRTH) if (d[k] != null) join[k].value = d[k]; syncMinute(); minuteHint(); peek = peekOf(birthOf()); }
 } catch {}
 
 join.addEventListener('submit', async e => {
