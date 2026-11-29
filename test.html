@@ -164,8 +164,22 @@ ul.plain li { display: list-item; list-style: "💗 "; margin-left: 1.4em; paddi
 #fx { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: grid; place-items: center; overflow: hidden;   /* 뒤 화면이 비치지 않게 불투명 */
   background: radial-gradient(circle at 50% 45%, rgb(255, 140, 190), rgb(120, 60, 140)); }
 #fx[hidden] { display: none; }
-/* 첫 화면: 머리만 먼저, 나머지는 준비(설정·글씨체·내 목록)되면 한 번에. 늦어도 2초 뒤엔 보임 */
-body:not(.ready) main > :not(header) { opacity: 0; }
+/* 로딩 화면 (2026-11-29 사용자: "로딩화면 mz스럽게 하고 한번에", "1초는 보여주게"): 준비(설정·글씨체·내 목록)되면 사라지며 전체가 한 번에.
+   최소 1초, 늦어도 2초. 재미 효과(#fx, z 50)는 로딩 화면 위에 떠서 가려지지 않음 */
+#boot { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; display: grid; place-items: center; text-align: center;
+  background: linear-gradient(180deg, #ffe6f2 0%, #f6efff 45%, #eaf5ff 100%); color: var(--purple); font: 17px var(--display); transition: opacity .35s, visibility .35s; }
+.ready #boot { opacity: 0; visibility: hidden; }
+#boot i { display: block; font: normal 64px/1.2 system-ui; animation: boot-bob 1.1s ease-in-out infinite; }
+#boot i::before { content: '🔮'; animation: boot-emo 2.4s steps(1) infinite; }
+#boot b { display: block; font: 32px var(--display); background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#boot p { margin: 4px 0 14px; }
+#boot span { display: inline-block; width: 10px; height: 10px; margin: 0 4px; border-radius: 50%; background: var(--accent); animation: boot-hop .9s infinite; }
+#boot span:nth-of-type(2) { animation-delay: .15s; background: var(--accent2); }
+#boot span:nth-of-type(3) { animation-delay: .3s; background: var(--star); }
+@keyframes boot-bob { 50% { transform: translateY(-14px) rotate(10deg) scale(1.1); } }
+@keyframes boot-emo { 25% { content: '💘'; } 50% { content: '🧠'; } 75% { content: '✨'; } }
+@keyframes boot-hop { 30% { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { #boot *, #boot i::before { animation: none; } }
 .fx-stage { position: relative; width: min(92vw, 420px); height: 560px; text-align: center; }
 .fx-btns { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 10px; opacity: 0; animation: fx-up .4s 2.6s ease-out forwards; }
 .fx-btns button { border: 0; border-radius: 16px; padding: 14px; font: 18px var(--display); cursor: pointer; }
@@ -273,7 +287,18 @@ addEventListener('unhandledrejection', e => logErr(String(e.reason?.message || e
 </script>
 </head>
 <body>
-<script>setTimeout(() => document.body.classList.add('ready'), 2000)</script>
+<div id="boot" aria-hidden="true"><div><i></i><b>SaJuTing</b><p id="bootmsg">운명 서치 중</p><span></span><span></span><span></span></div></div>
+<script>
+setTimeout(() => document.body.classList.add('ready'), 2000);
+// 고양이 로딩 멘트 (2026-11-29 사용자: "~~한 고양이가 식탁 차리는 중, 츄르 가져오는 중 같은 거 랜덤으로")
+const BOOT = ['츄르 가져오는 중 🐟', '고양이가 사주 카페 식탁 차리는 중 🍵', '고양이가 궁합표에 꾹꾹이 하는 중 🐾', '큐피드 고양이가 화살 줍는 중 💘',
+  '빨간 실 뭉치 푸는 중 🧶', '털실 뭉치에서 인연 찾는 중 🧶', '고양이 점쟁이가 수정구 닦는 중 🔮', '오행 다섯 마리 줄 세우는 중 🌳🔥⛰️⚙️💧',
+  '고양이가 MBTI 검사지 물어뜯는 중 📝', '고양이가 캣타워에서 운명 내려다보는 중 🗼', '천간 지지 열심히 섞는 중 🎲', '설렘 데우는 중 ☕',
+  '고양이가 상자에 들어갔다 나오는 중 📦', '인연 목록 냥냥 정리하는 중 📋', '고양이가 키보드 위에 누워서 잠깐 대기 중 ⌨️', '집사 후보 면접 보는 중 🎤',
+  '목·화·토·금·수 출석 부르는 중 🙋', '츄르 하나에 궁합 하나 계산하는 중 🧮', '고양이가 꼬리로 점괘 쓰는 중 ✍️', '도파민 충전 중 ⚡',
+  '썸 탈 준비 운동 하는 중 🏃', '고양이가 연애운 냉장고에서 꺼내는 중 🧊', '일주 별자리 세는 고양이 ⭐', '고양이가 하품 한 번 하는 중 🥱'];
+bootmsg.textContent = BOOT[Math.random() * BOOT.length | 0];
+</script>
 <main>
   <header>
     <img alt="" id="logo">
@@ -1051,7 +1076,7 @@ admin.addEventListener('submit', async e => {
 });
 $('#resetreg').addEventListener('click', () => adminCall('reset_register').then(() => msg('가입 횟수 기록을 비웠어요'), e => msg(e.message, true)));
 
-Promise.all([jwt ? afterKakao() : show(), settings, document.fonts?.ready]).finally(() => document.body.classList.add('ready'));
+Promise.all([jwt ? afterKakao() : show(), settings, document.fonts?.ready]).finally(() => setTimeout(() => document.body.classList.add('ready'), 1000 - performance.now()));   // 로딩 멘트 읽게 최소 1초
 </script>
 </body>
 </html>
