@@ -147,6 +147,7 @@ li .pts { width: 2.6em; flex: none; text-align: right; font: 15px var(--display)
 .read { margin: 0 0 4px; font-size: 14.5px; }
 ul.plain li { display: list-item; list-style: "💗 "; margin-left: 1.4em; padding: 3px 0; border: 0; }
 #msg { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); background: var(--purple); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 14px; box-shadow: 0 4px 0 #4b3260; }
+#msg { z-index: 45; }   /* 알림은 로딩 화면(40) 위, 재미 효과(50) 아래 */
 #msg:empty { display: none; }
 #msg.bad { background: var(--minus); box-shadow: 0 4px 0 #c43a5f; }
 #pulse { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
@@ -161,10 +162,25 @@ ul.plain li { display: list-item; list-style: "💗 "; margin-left: 1.4em; paddi
 #devinfo { white-space: pre-wrap; word-break: break-all; font: 12px/1.5 ui-monospace, Consolas, monospace; background: var(--soft); border-radius: 14px; padding: 10px; margin: 10px 0 0; }
 /* ── 재미 효과 (2026-11-29 사용자: "존나 웃긴 애니메이션"): ① 매칭 성사 ② 누가 나에게 연락하기 ③ 연애 사주 공개 직전.
    앱의 다른 class와 겹치지 않게 이름은 모두 fx- 로 시작. 움직임 줄이기 설정이면 바로 끝 화면 ── */
-#fx { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 140, 190, .92), rgba(120, 60, 140, .94)); animation: fx-fadein .25s ease-out; }
+#fx { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: grid; place-items: center; overflow: hidden;   /* 뒤 화면이 비치지 않게 불투명 */
+  background: radial-gradient(circle at 50% 45%, rgb(255, 140, 190), rgb(120, 60, 140)); }
 #fx[hidden] { display: none; }
-@keyframes fx-fadein { from { opacity: 0; } }
+/* 로딩 화면 (2026-11-29 사용자: "로딩화면 mz스럽게 하고 한번에", "로딩 2초 정도로"): 준비(설정·글씨체·내 목록)되면 사라지며 전체가 한 번에.
+   최소 2초, 늦어도 3초. 재미 효과(#fx, z 50)는 로딩 화면 위에 떠서 가려지지 않음 */
+#boot { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; display: grid; place-items: center; text-align: center; padding: 0 16px; touch-action: none;
+  background: linear-gradient(180deg, #ffe6f2 0%, #f6efff 45%, #eaf5ff 100%); color: var(--purple); font: 17px var(--display); transition: opacity .35s, visibility .35s; }
+.ready #boot { opacity: 0; visibility: hidden; }
+#boot i { display: block; font: normal 64px/1.2 system-ui; animation: boot-bob 1.1s ease-in-out infinite; }
+#boot i::before { content: '🔮'; animation: boot-emo 2.4s steps(1) infinite; }
+#boot b { display: block; font: 32px var(--display); background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#boot p { margin: 4px 0 14px; min-height: 2.6em; line-height: 1.3; display: grid; place-items: center; word-break: keep-all; }   /* 멘트가 1줄↔2줄로 바뀌어도 안 흔들리게 */
+#boot span { display: inline-block; width: 10px; height: 10px; margin: 0 4px; border-radius: 50%; background: var(--accent); animation: boot-hop .9s infinite; }
+#boot span:nth-of-type(2) { animation-delay: .15s; background: var(--accent2); }
+#boot span:nth-of-type(3) { animation-delay: .3s; background: var(--star); }
+@keyframes boot-bob { 50% { transform: translateY(-14px) rotate(10deg) scale(1.1); } }
+@keyframes boot-emo { 25% { content: '💘'; } 50% { content: '🧠'; } 75% { content: '✨'; } }
+@keyframes boot-hop { 30% { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { #boot *, #boot i::before { animation: none; } }
 .fx-stage { position: relative; width: min(92vw, 420px); height: 560px; text-align: center; }
 .fx-btns { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 10px; opacity: 0; animation: fx-up .4s 2.6s ease-out forwards; }
 .fx-btns button { border: 0; border-radius: 16px; padding: 14px; font: 18px var(--display); cursor: pointer; }
@@ -272,6 +288,22 @@ addEventListener('unhandledrejection', e => logErr(String(e.reason?.message || e
 </script>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><div><i></i><b>SaJuTing</b><p id="bootmsg">운명 서치 중</p><span></span><span></span><span></span></div></div>
+<script>{   // 블록으로 감싸 이름이 본 스크립트와 겹치지 않게
+setTimeout(() => document.body.classList.add('ready'), 3000);   // 서버가 늦어도 3초 뒤엔 보임
+// 고양이 로딩 멘트 (2026-11-29 사용자: "~~한 고양이가 식탁 차리는 중, 츄르 가져오는 중 같은 거 랜덤으로", "0.5초마다 멘트 바꾸고")
+const BOOT = ['츄르 가져오는 중 🐟', '고양이가 사주 카페 식탁 차리는 중 🍵', '고양이가 궁합표에 꾹꾹이 하는 중 🐾', '큐피드 고양이가 화살 줍는 중 💘',
+  '빨간 실 뭉치 푸는 중 🧶', '털실 뭉치에서 인연 찾는 중 🧶', '고양이 점쟁이가 수정구 닦는 중 🔮', '오행 다섯 마리 줄 세우는 중 🌳🔥⛰️⚙️💧',
+  '고양이가 MBTI 검사지 물어뜯는 중 📝', '고양이가 캣타워에서 운명 내려다보는 중 🗼', '천간 지지 열심히 섞는 중 🎲', '설렘 데우는 중 ☕',
+  '고양이가 상자에 들어갔다 나오는 중 📦', '인연 목록 냥냥 정리하는 중 📋', '고양이가 키보드 위에 누워서 잠깐 대기 중 ⌨️', '집사 후보 면접 보는 중 🎤',
+  '목·화·토·금·수 출석 부르는 중 🙋', '츄르 하나에 궁합 하나 계산하는 중 🧮', '고양이가 꼬리로 점괘 쓰는 중 ✍️', '도파민 충전 중 ⚡',
+  '썸 탈 준비 운동 하는 중 🏃', '고양이가 연애운 냉장고에서 꺼내는 중 🧊', '일주 별자리 세는 고양이 ⭐', '고양이가 하품 한 번 하는 중 🥱'];
+BOOT.sort(() => Math.random() - .5);   // 섞어서 차례로 → 한 번 로딩 중엔 같은 멘트가 안 나옴
+let bootI = 0;
+const bootSay = () => bootmsg.textContent = BOOT[bootI++ % BOOT.length];
+bootSay();
+const bootTick = setInterval(() => document.body.classList.contains('ready') ? clearInterval(bootTick) : bootSay(), 500);
+}</script>
 <main>
   <header>
     <img alt="" id="logo">
@@ -705,7 +737,7 @@ function show(justJoined) {
   if (justJoined) mine.open = true;
   myCard = { title: `${me ? me.nickname + '님은' : '나는'} ${v.nick.emoji} ${v.nick.text}`, description: `올해 연애운 ${star(v.fs[0].stars)} · ${v.rd.type}`,
              button: '연애 사주 보러 가기', lines: [v.rd.tmi], url: friendUrl(saju, mbti, me?.nickname) };
-  if (me) refresh();
+  if (me) return refresh();
 }
 const star = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 // 연애 사주 풀이 본문. 내 것과 공유받은 친구 것(friend=true)이 같이 쓴다
@@ -939,7 +971,7 @@ async function afterKakao() {
     }
     if (me) dropJwt();
   } catch (err) { dropJwt(); kakaoErr(err); }                         // 확인을 못 했으면 가입 칸 대신 처음 화면으로 (이미 가입한 사람이 가입 칸을 채우지 않게)
-  show();
+  return show();
 }
 
 // 닉네임 중복 확인: 입력을 마치면(칸을 벗어나면) 바로 알려 준다
@@ -1049,7 +1081,7 @@ admin.addEventListener('submit', async e => {
 });
 $('#resetreg').addEventListener('click', () => adminCall('reset_register').then(() => msg('가입 횟수 기록을 비웠어요'), e => msg(e.message, true)));
 
-jwt ? afterKakao() : show();
+Promise.all([jwt ? afterKakao() : show(), settings, document.fonts?.ready]).finally(() => setTimeout(() => document.body.classList.add('ready'), 2000 - performance.now()));   // 로딩 멘트 몇 개 보게 최소 2초
 </script>
 </body>
 </html>
