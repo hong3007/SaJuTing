@@ -417,7 +417,7 @@ const bootTick = setInterval(() => document.body.classList.contains('ready') ? c
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js" integrity="sha384-4RnGKb1krO046f4yw6yIyA/8g9KmPKLFg0QzMZ7aYAXysGLEMEPVzJU6Yf9FENm4" crossorigin="anonymous"></script>
-<script src="saju.js"></script>
+<script src="test-saju.js"></script>
 <script async src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka" crossorigin="anonymous"></script>
 <script>
 const SB_URL = 'https://hirsbmfvouchasqwopsv.supabase.co', SB = SB_URL + '/rest/v1/rpc/';
@@ -535,7 +535,7 @@ function item(c) {
     <h3>상대는 ${Saju.nickname(c.saju).emoji} ${esc(Saju.nickname(c.saju).text)} <small class="muted">${esc(rd.type)}</small></h3>
     <p class="read">${esc(rd.tmi)}</p>
     <p class="read">${esc(rd.me)}</p>
-    <h3>💍 상대가 결혼하면?</h3><ul class="plain">${rd.marry.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <h3>💍 ${c.matched ? esc(c.nickname) + '님과' : '상대가'} 결혼하면?</h3><ul class="plain">${(c.matched ? m.marry : rd.marry).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     <h3>궁합 <small class="muted">사주 ${m.saju.score}점${m.mbti ? ` · MBTI ${m.mbti.score}점` : ''}</small></h3>
     ${reasonsHtml([...m.saju.reasons, ...(m.mbti ? m.mbti.reasons : [])])}
     ${pillarsHtml(c.saju)}
@@ -782,8 +782,9 @@ $('#mine').addEventListener('click', e => { if (e.target.id === 'myshare') share
 
 const matchCard = c => {
   const why = [...c.m.saju.reasons, ...(c.m.mbti ? c.m.mbti.reasons : [])].filter(r => r.pts > 0).map(r => r.text);
-  return { title: `${me.nickname} × ${c.nickname} 궁합 ${c.m.total}점 💘`, description: why.slice(0, 2).join(' · ') || '사주 × MBTI 궁합 소개팅',
-           button: '나도 궁합 보기', lines: [`사주 ${c.m.saju.score}점${c.m.mbti ? ` · MBTI ${c.m.mbti.score}점` : ''}`, ...why.slice(0, 3).map(t => '· ' + t)] };
+  return { title: `${me.nickname} × ${c.nickname} 궁합 ${c.m.total}점 💘`, description: `${why.slice(0, 2).join(' · ') || '사주 × MBTI 궁합 소개팅'}
+💍 ${c.m.marry[0].split(' → ')[1].split('. ')[0]}`,   // 둘이 결혼하면 한 줄 (2026-11-30)
+           button: '나도 궁합 보기', lines: ['💍 ' + c.m.marry[0], `사주 ${c.m.saju.score}점${c.m.mbti ? ` · MBTI ${c.m.mbti.score}점` : ''}`, ...why.slice(0, 3).map(t => '· ' + t)] };
 };
 // 카톡 카드 → 폰 공유 창 → 복사 순서로 시도
 function share(card, copied) {
