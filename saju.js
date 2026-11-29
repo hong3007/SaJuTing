@@ -278,7 +278,7 @@
       meet: [
         `${ganName((g + 5) % 10)} 일간인 사람 → 첫눈에 서로 끌리는 천간합 짝임`,
         `${EL_NAME[(e + 4) % 5]} 기운 강한 사람 → 나 품어 주고 힘 채워 줌`,
-        ...lack.map(i => `${EL_NAME[i]} 기운 많은 사람 → 나한테 없는 거 채워 줌`),
+        ...lack.filter(i => i !== (e + 3) % 5 && i !== (e + 4) % 5).map(i => `${EL_NAME[i]} 기운 많은 사람 → 나한테 없는 거 채워 줌`),
         `${SPOUSE[z]} 사람한테 마음 열림`,
       ],
       avoid: `${EL_NAME[(e + 3) % 5]} 기운 너무 센 사람이랑은 부딪히기 쉬움. 한 박자 쉬어 가기`,
@@ -297,7 +297,7 @@
     const kst = new Date(date.getTime() + 9 * 3600e3);
     const d = Solar.fromYmd(kst.getUTCFullYear(), kst.getUTCMonth() + 1, kst.getUTCDate()).getLunar().getEightChar();
     return {
-      year: { ...pillar(ym.getYear(), '년'), name: `${kst.getUTCFullYear()}년` },
+      year: (p => { const y = kst.getUTCFullYear(); return { ...p, name: `${((y - 4) % 10 + 10) % 10 === p.g ? y : y - 1}년` }; })(pillar(ym.getYear(), '년')),   // 입춘 전에는 지난해
       month: { ...pillar(ym.getMonth(), '월'), name: `${kst.getUTCMonth() + 1}월` },
       day: { ...pillar(d.getDay(), '일'), name: '오늘' },
     };

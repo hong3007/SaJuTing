@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
 <meta name="description" content="생일 하나면 끝 🔮 올해 연애운부터 내 찰떡 상대까지 3초 컷. 궁합 맞으면 진짜로 이어 드림 💘">
 <!-- 카톡·SNS에 주소를 붙여 넣으면 보이는 미리보기 카드 (주소는 절대 경로여야 함). 바꾸면 카카오 공유 디버거에서 캐시 초기화 -->
 <meta property="og:type" content="website">
@@ -32,15 +32,18 @@
   --metal: #6c6990; --metal-bg: #ebe7f7; --water: #3a74d1; --water-bg: #d6ebff;
   --plus: #1f9d63; --minus: #f0507a; --star: #ffb020;
   --display: "Jua", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --body: "Gowun Dodum", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;   /* 본문: Jua보다 얇은 둥근 글씨 (2026-11-29) */
 }
 * { box-sizing: border-box; }
 html { background: #fff4f9; }
-body { margin: 0; min-height: 100vh; color: var(--text); background: linear-gradient(180deg, #ffe6f2 0%, #f6efff 45%, #eaf5ff 100%); font: 15px/1.6 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+[hidden] { display: none !important; }   /* 숨긴 건 확실히 숨김 (button { display:block }이 덮지 않게) */
+body { margin: 0; min-height: 100vh; color: var(--text); background: linear-gradient(180deg, #ffe6f2 0%, #f6efff 45%, #eaf5ff 100%); font: 15px/1.65 var(--body); }   /* 본문은 얇게(고운돋움), 제목·버튼·고르는 칸은 Jua */
 main { max-width: 640px; margin: 0 auto; padding: 18px 16px 90px; }
 header { display: flex; align-items: center; gap: 10px; margin: 4px 0 18px; }
 header img { width: 44px; height: 44px; border-radius: 12px; filter: drop-shadow(0 3px 0 var(--shadow)); }
 header h1 { font: 26px/1.1 var(--display); margin: 0; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 header small, .muted, .hint { color: var(--muted); }
+header small { display: block; word-break: keep-all; }   /* 좁은 폰에서 단어 중간에 줄이 안 바뀌게 */
 #kakaologin { background: #fee500; color: #191919; box-shadow: 0 5px 0 #d9c300; }   /* 카카오 로그인 버튼 (카카오 노란색) */
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 #hero .big { display: block; font: 24px/1.35 var(--display); color: var(--purple); margin: 4px 0 8px; }
@@ -53,7 +56,10 @@ button.special { background: linear-gradient(120deg, #a78bfa, #ff5fa2, #ffb020, 
   animation: shine 4s linear infinite; text-shadow: 0 1px 2px #5b3a8a; }   /* 밝은 구간에서도 글자가 보이게 */                              /* ✨[오픈채팅 열어 주기] (여성 쪽만 보이는 특별 버튼) */
 @keyframes shine { to { background-position: 300% 0; } }
 @media (prefers-reduced-motion: reduce) { button.special { animation: none; } }
-#devbtn { flex: none; width: 44px; height: 44px; margin: 0 0 0 auto; padding: 0; background: none; box-shadow: none; opacity: 0; cursor: default; }  /* 숨은 개발자 버튼 (오른쪽 위 빈 곳) */
+/* 오른쪽 위 이름표: 로그인했으면 내 닉네임, 아니면 랜덤 손님 고양이 (2026-11-29) */
+#whoami { margin-left: auto; min-width: 0; max-width: 40%; word-break: keep-all; overflow-wrap: anywhere; text-align: center; line-height: 1.25;
+  font: 12px var(--display); color: var(--purple); background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 4px 9px; }
+#devbtn { flex: none; width: 44px; height: 44px; margin: 0 0 0 -8px; padding: 0; background: none; box-shadow: none; opacity: 0; cursor: default; }  /* 숨은 개발자 버튼 (오른쪽 위 빈 곳) */
 .hint { font-size: 13px; margin: 8px 0 0; }
 h2 { font: 20px/1.3 var(--display); margin: 28px 4px 10px; color: var(--purple); }
 h3 { font: 16px/1.4 var(--display); margin: 18px 0 6px; color: var(--purple); }
@@ -61,16 +67,24 @@ label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); 
 label.check { display: flex; gap: 8px; align-items: flex-start; color: var(--text); font-size: 14px; font-weight: 400; }
 label.check input { width: 18px; height: 18px; flex: none; margin-top: 3px; accent-color: var(--accent); }
 .row { display: flex; gap: 6px; }
+.row select { padding-left: 8px; padding-right: 2px; }
 .row > * { flex: 1; min-width: 0; }
 input, select, button { font: inherit; color: var(--text); }
 input, select { width: 100%; min-width: 0; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: #fffafd; }
+/* 고르는 칸·입력칸·칸 이름·공지도 앱 글씨체(Jua)로 (2026-11-29 사용자: "거기만 글씨체가 달라서 어색해").
+   폰에서 고를 때 뜨는 목록 창은 폰이 직접 그려서 글씨체를 바꿀 수 없다 */
+select, option, input:not([type="checkbox"]), label, #notice { font-family: var(--display); font-weight: 400; }
+select, input:not([type="checkbox"]) { font-size: 16px; }
+input[aria-invalid="true"] { border-color: var(--minus); background: #fff0f3; animation: badinput .35s; }   /* 잘못 넣은 칸 */
+input[aria-invalid="true"]:focus { border-color: var(--minus); box-shadow: 0 0 0 4px #ffd6e0; }
+@keyframes badinput { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px #ffe0ef; }
 button { display: block; width: 100%; margin: 16px 0 0; padding: 13px; border: 0; border-radius: 999px; cursor: pointer;
   background: linear-gradient(135deg, #ff7eb6, #ff9f7a); color: #fff; font: 17px var(--display); box-shadow: 0 5px 0 #e85b97; transition: transform .08s, box-shadow .08s; }
 button:active { transform: translateY(3px); box-shadow: 0 2px 0 #e85b97; }
 button:disabled { opacity: .5; }
 button.ghost { background: #fff; color: var(--accent); border: 2px solid #ffc6de; box-shadow: 0 4px 0 var(--shadow); }
-button.link { background: none; box-shadow: none; color: var(--muted); font: 13px system-ui, sans-serif; text-decoration: underline; width: auto; margin: 30px auto 0; }
+button.link { background: none; box-shadow: none; color: var(--muted); font: 13px var(--display); text-decoration: underline; width: auto; margin: 30px auto 0; }
 /* 접히는 카드 제목 옆 글씨: 닫혀 있으면 '눌러서 보기 ▼', 펼치면 '접기 ▲' (2026-11-29 사용자 요청) */
 summary .tg::after { content: '눌러서 보기 ▼'; }
 details[open] > summary .tg::after { content: '접기 ▲'; }
@@ -91,14 +105,22 @@ summary::-webkit-details-marker { display: none; }
 .sub { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
 .kakao { background: #fff7c7; border: 2px dashed #ffd84d; border-radius: 18px; padding: 12px 14px; margin-top: 14px; }
 .kakao b { font: 22px var(--display); word-break: break-all; }
+.kakao small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+.kakao.wait { background: #f4efff; border-color: #c9b6ff; }               /* 오픈채팅 현황: 기다리는 중 */
+.kakao.warn { background: #fff0f3; border-color: var(--minus); color: var(--minus); font-weight: 700; }
+.chatin input { margin-top: 8px; }
+.chatin button { margin-top: 10px; }
+.dots { display: inline-block; width: 1.4em; text-align: left; }   /* 점 자리 폭 고정: 점 개수가 바뀌어도 상자 크기가 그대로 */
+.dots::after { content: ''; animation: dots 1.4s steps(4) infinite; }
+@keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
 .pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin-top: 12px; }
 .pillars .lbl { font-size: 12px; color: var(--muted); }
 .ch { border-radius: 14px; font: 21px var(--display); padding: 6px 0 4px; margin-top: 4px; }
-.ch small { display: block; font: 11px system-ui, sans-serif; opacity: .85; }
+.ch small { display: block; font: 11px var(--display); opacity: .85; }
 .e0 { background: var(--wood-bg); color: var(--wood); } .e1 { background: var(--fire-bg); color: var(--fire); }
 .e2 { background: var(--earth-bg); color: var(--earth); } .e3 { background: var(--metal-bg); color: var(--metal); }
 .e4 { background: var(--water-bg); color: var(--water); }
-.empty { border: 2px dashed var(--line); color: var(--muted); font: 12px system-ui, sans-serif; padding: 14px 0; }
+.empty { border: 2px dashed var(--line); color: var(--muted); font: 12px var(--display); padding: 14px 0; }
 .els { display: flex; gap: 4px; margin-top: 8px; }
 .els span { flex: 1; text-align: center; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 0; }
 .els span.zero { opacity: .35; }
@@ -106,7 +128,7 @@ summary::-webkit-details-marker { display: none; }
 .mgrid div { border-radius: 12px; padding: 7px 0 5px; text-align: center; font: 15px var(--display); color: #7a5cc7;
   background: color-mix(in srgb, #b18cff calc(var(--p) * 100%), #f6f1ff); }
 .mgrid div.hot { color: #fff; }
-.mgrid small { display: block; font: 11px system-ui, sans-serif; opacity: .85; }
+.mgrid small { display: block; font: 11px var(--display); opacity: .85; }
 .bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
 .bar > span:first-child { width: 4.5em; flex: none; font-weight: 700; }
 .bar i { display: block; height: 14px; border-radius: 99px; min-width: 4px; }
@@ -123,7 +145,7 @@ li .pts { width: 2.6em; flex: none; text-align: right; font: 15px var(--display)
 @media (prefers-reduced-motion: reduce) { .nickbox .emoji { animation: none; } }
 .read { margin: 0 0 4px; font-size: 14.5px; }
 ul.plain li { display: list-item; list-style: "💗 "; margin-left: 1.4em; padding: 3px 0; border: 0; }
-#msg { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: calc(100% - 32px); background: var(--purple); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 14px; box-shadow: 0 4px 0 #4b3260; }
+#msg { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); background: var(--purple); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 14px; box-shadow: 0 4px 0 #4b3260; }
 #msg:empty { display: none; }
 #msg.bad { background: var(--minus); box-shadow: 0 4px 0 #c43a5f; }
 #pulse { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
@@ -136,6 +158,107 @@ ul.plain li { display: list-item; list-style: "💗 "; margin-left: 1.4em; paddi
 #pulse small.u { display: inline; margin-left: 3px; font: 15px var(--display); color: var(--purple); }
 #pulse p { grid-column: 1 / -1; margin: 0; text-align: center; font: 15px var(--display); color: var(--purple); }
 #devinfo { white-space: pre-wrap; word-break: break-all; font: 12px/1.5 ui-monospace, Consolas, monospace; background: var(--soft); border-radius: 14px; padding: 10px; margin: 10px 0 0; }
+/* ── 재미 효과 (2026-11-29 사용자: "존나 웃긴 애니메이션"): ① 매칭 성사 ② 누가 나에게 연락하기 ③ 연애 사주 공개 직전.
+   앱의 다른 class와 겹치지 않게 이름은 모두 fx- 로 시작. 움직임 줄이기 설정이면 바로 끝 화면 ── */
+#fx { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 140, 190, .92), rgba(120, 60, 140, .94)); animation: fx-fadein .25s ease-out; }
+#fx[hidden] { display: none; }
+@keyframes fx-fadein { from { opacity: 0; } }
+.fx-stage { position: relative; width: min(92vw, 420px); height: 560px; text-align: center; }
+.fx-btns { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 10px; opacity: 0; animation: fx-up .4s 2.6s ease-out forwards; }
+.fx-btns button { border: 0; border-radius: 16px; padding: 14px; font: 18px var(--display); cursor: pointer; }
+.fx-btns .fx-go { background: #fff; color: var(--accent); box-shadow: 0 4px 0 rgba(0, 0, 0, .15); }
+.fx-btns .fx-no { background: transparent; box-shadow: none; color: #fff; text-decoration: underline; font-size: 15px; }
+@keyframes fx-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+#fx.fx-shake, .fx-shake { animation: fx-shake .45s; }
+@media (max-height: 600px) { .fx-stage { transform: scale(.8); } }
+@keyframes fx-shake { 20% { transform: translate(-9px, 4px) rotate(-1deg); } 40% { transform: translate(8px, -5px) rotate(1deg); }
+  60% { transform: translate(-6px, 3px); } 80% { transform: translate(4px, -2px); } }
+
+/* ── ① 매칭 성사: 양쪽에서 냥이가 전력질주 → 이마 쿵 → 하트 눈 → 하트 폭발 → 둘이 춤 ── */
+.fx-cat { position: absolute; top: 170px; font-size: 92px; line-height: 1; width: 110px; }
+.fx-cat .fx-a, .fx-cat .fx-b { display: block; }
+.fx-cat .fx-b { position: absolute; inset: 0; opacity: 0; }
+.fx-cat.fx-l { left: 50%; margin-left: -118px; animation: fx-runL .9s cubic-bezier(.5, 0, .9, .6) both, fx-dance .5s 2.2s ease-in-out infinite alternate; }
+.fx-cat.fx-r { left: 50%; margin-left: 8px; animation: fx-runR .9s cubic-bezier(.5, 0, .9, .6) both, fx-dance .5s 2.45s ease-in-out infinite alternate-reverse; }
+.fx-cat.fx-r .fx-a, .fx-cat.fx-r .fx-b { transform: scaleX(-1); }
+@keyframes fx-runL { 0% { transform: translateX(-90vw) rotate(-12deg); } 25% { transform: translateX(-60vw) translateY(-24px) rotate(10deg); }
+  50% { transform: translateX(-35vw) rotate(-10deg); } 75% { transform: translateX(-12vw) translateY(-18px) rotate(10deg); }
+  92% { transform: translateX(6px) rotate(0); } 100% { transform: translateX(-26px) rotate(-18deg); } }
+@keyframes fx-runR { 0% { transform: translateX(90vw) rotate(12deg); } 25% { transform: translateX(60vw) translateY(-24px) rotate(-10deg); }
+  50% { transform: translateX(35vw) rotate(10deg); } 75% { transform: translateX(12vw) translateY(-18px) rotate(-10deg); }
+  92% { transform: translateX(-6px) rotate(0); } 100% { transform: translateX(26px) rotate(18deg); } }
+.fx-match .fx-cat .fx-a { animation: fx-hide .01s 1.15s forwards; }
+.fx-match .fx-cat .fx-b { animation: fx-pop .35s 1.15s cubic-bezier(.3, 1.8, .5, 1) forwards; }
+@keyframes fx-hide { to { opacity: 0; } }
+@keyframes fx-pop { from { opacity: 1; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+.fx-cat.fx-r .fx-b { animation-name: fx-popR !important; }
+@keyframes fx-popR { from { opacity: 1; transform: scaleX(-1) scale(.4); } to { opacity: 1; transform: scaleX(-1) scale(1); } }
+@keyframes fx-dance { from { transform: translateY(0) rotate(-12deg); } to { transform: translateY(-22px) rotate(12deg); } }
+.fx-bonk { position: absolute; top: 120px; left: 50%; font: 54px var(--display); color: #fff; -webkit-text-stroke: 3px #e0306f; paint-order: stroke;
+  transform: translate(-50%, 0) scale(0); animation: fx-bonk .7s .85s cubic-bezier(.3, 2, .5, 1) forwards; }
+@keyframes fx-bonk { 0% { transform: translate(-50%, 0) scale(0) rotate(-20deg); } 40% { transform: translate(-50%, 0) scale(1.3) rotate(8deg); }
+  70% { transform: translate(-50%, 0) scale(1) rotate(-4deg); opacity: 1; } 100% { transform: translate(-50%, -30px) scale(.9); opacity: 0; } }
+.fx-stars { position: absolute; top: 150px; left: 50%; font-size: 26px; opacity: 0; animation: fx-stars 1s .95s linear forwards; }
+@keyframes fx-stars { 0% { opacity: 1; transform: translateX(-50%) rotate(0); } 100% { opacity: 0; transform: translateX(-50%) rotate(360deg); } }
+.fx-title { position: absolute; top: 12px; left: 0; right: 0; font: 44px var(--display); color: #fff; text-shadow: 0 4px 0 #d63f82, 0 8px 18px rgba(0, 0, 0, .25);
+  transform: translateY(-140px); animation: fx-drop .8s 1.35s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.fx-title small { display: block; font-size: 20px; text-shadow: none; opacity: .95; margin-top: 4px; }
+@keyframes fx-drop { 0% { transform: translateY(-140px) scaleY(1.3); } 60% { transform: translateY(8px) scaleY(.8) scaleX(1.15); } 100% { transform: none; } }
+.fx-score { position: absolute; top: 300px; left: 0; right: 0; font: 22px var(--display); color: #fff; opacity: 0; animation: fx-up .4s 2s forwards; }
+.fx-score b { font-size: 34px; color: #fff36b; }
+.fx-p { position: absolute; left: 50%; top: 220px; font-size: 26px; pointer-events: none; transition: transform 1.3s cubic-bezier(.15, .7, .3, 1), opacity 1.3s ease-in; }
+
+/* ── ② 연락하기 받음: 편지가 비틀비틀 날아와 화면에 퍽 → 놀란 냥이 튀어나옴 → 말풍선 → 양옆에서 눈알 엿보기 ── */
+.fx-mail { position: absolute; top: 160px; left: 0; right: 0; font-size: 100px; line-height: 1; animation: fx-fly 1.1s cubic-bezier(.4, 0, .7, 1) both; }
+.fx-mail span { display: inline-block; animation: fx-splat .35s 1.1s ease-out forwards; }
+@keyframes fx-fly { 0% { transform: translate(70vw, -60vh) rotate(40deg) scale(.4); } 30% { transform: translate(35vw, -20vh) rotate(-30deg) scale(.6); }
+  55% { transform: translate(-25vw, -32vh) rotate(25deg) scale(.75); } 80% { transform: translate(8vw, -6vh) rotate(-15deg) scale(.9); } 100% { transform: none; } }
+@keyframes fx-splat { 0% { transform: scale(1); } 40% { transform: scale(1.7, .55); } 100% { transform: scale(1.2, .9); opacity: .0; } }
+.fx-boom { position: absolute; top: 140px; left: 50%; font-size: 120px; transform: translateX(-50%) scale(0); animation: fx-boom .5s 1.1s ease-out forwards; }
+@keyframes fx-boom { 0% { transform: translateX(-50%) scale(0); opacity: 1; } 60% { transform: translateX(-50%) scale(1.3); opacity: 1; } 100% { transform: translateX(-50%) scale(1.5); opacity: 0; } }
+.fx-shock { position: absolute; top: 180px; left: 0; right: 0; font-size: 110px; animation: fx-jump .5s 1.35s cubic-bezier(.3, 1.8, .5, 1) both; }
+.fx-shock span, .fx-beat span { display: inline-block; }
+.fx-shock span { animation: fx-tremble .12s 1.9s linear 8; }
+@keyframes fx-jump { from { transform: translateY(60px) scale(0); } to { transform: none; } }
+@keyframes fx-tremble { 50% { transform: translateX(4px) rotate(3deg); } }
+.fx-bubble { position: absolute; top: 40px; left: 50%; width: 88%; transform: translateX(-50%) scale(0); background: #fff; color: #3d2a4d; border-radius: 22px; padding: 14px 16px;
+  font: 21px var(--display); box-shadow: 0 6px 0 rgba(0, 0, 0, .12); animation: fx-bub .4s 1.7s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.fx-bubble::after { content: ''; position: absolute; bottom: -14px; left: 50%; margin-left: -10px; border: 12px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.fx-bubble small { display: block; font-size: 16px; color: var(--accent); margin-top: 4px; }
+@keyframes fx-bub { to { transform: translateX(-50%) scale(1); } }
+.fx-peek { position: fixed; top: 46%; font-size: 64px; animation: fx-peekL 2.4s 2.3s ease-in-out infinite; left: -80px; }
+.fx-peek.fx-r { left: auto; right: -80px; animation-name: fx-peekR; animation-delay: 3.1s; }
+@keyframes fx-peekL { 0%, 100% { transform: translateX(0); } 20%, 45% { transform: translateX(95px) rotate(12deg); } 60% { transform: translateX(0); } }
+@keyframes fx-peekR { 0%, 100% { transform: translateX(0); } 20%, 45% { transform: translateX(-95px) rotate(-12deg); } 60% { transform: translateX(0); } }
+.fx-beat { position: absolute; top: 330px; left: 0; right: 0; font: 26px var(--display); color: #fff; animation: fx-up .3s 2.1s both; }
+.fx-beat span { animation: fx-beat .7s 2.4s ease-in-out infinite; }
+@keyframes fx-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+
+/* ── ③ 사주 결과 공개 전: 점쟁이 냥이 + 99%에서 12%로 떨어지는 킹받는 진행 막대 + 수정구 흔들기 + 두구두구 ── */
+.fx-fort .fx-ball { position: absolute; top: 150px; left: 0; right: 0; font-size: 120px; line-height: 1; z-index: 2; animation: fx-bob 1.2s ease-in-out infinite alternate; }
+.fx-fort .fx-ball.fx-shaking { animation: fx-rattle .09s linear infinite; }
+@keyframes fx-bob { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+@keyframes fx-rattle { 0% { transform: translate(-10px, 3px) rotate(-14deg); } 50% { transform: translate(10px, -4px) rotate(14deg); } 100% { transform: translate(-10px, 3px) rotate(-14deg); } }
+.fx-fort .fx-seer { position: absolute; top: 96px; left: 0; right: 0; font-size: 70px; z-index: 1; animation: fx-rise .5s .2s cubic-bezier(.3, 1.6, .5, 1) both; }
+.fx-fort .fx-seer span { display: inline-block; animation: fx-squint 1.6s .8s ease-in-out infinite; }
+@keyframes fx-rise { from { transform: translateY(70px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fx-squint { 0%, 100% { transform: none; } 30% { transform: translateX(-10px) rotate(-8deg); } 60% { transform: translateX(10px) rotate(8deg); } }
+.fx-fort .fx-say { position: absolute; top: 320px; left: 0; right: 0; font: 23px var(--display); color: #fff; min-height: 32px; }
+.fx-fort .fx-say span { display: inline-block; animation: fx-pop .3s cubic-bezier(.3, 1.8, .5, 1) both; }
+.fx-fort .fx-bar { position: absolute; top: 375px; left: 10%; right: 10%; height: 18px; border-radius: 99px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.fx-fort .fx-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #fff36b, #ffb3d9); transition: width var(--t, 1.6s) cubic-bezier(.2, .8, .3, 1); }
+.fx-fort .fx-pct { position: absolute; top: 400px; left: 0; right: 0; font: 18px var(--display); color: #fff; opacity: .9; }
+.fx-fort .fx-flash { position: absolute; inset: -40vh -40vw; background: #fff; opacity: 0; pointer-events: none; }
+.fx-fort .fx-flash.fx-on { animation: fx-flash .5s ease-out; }
+@keyframes fx-flash { 0% { opacity: 0; } 30% { opacity: .95; } 100% { opacity: 0; } }
+.fx-skip { position: fixed; right: 14px; top: 14px; color: #fff; opacity: .7; font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) { #fx *, #fx { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
+#privdlg { width: min(94vw, 640px); max-height: 88vh; padding: 0; border: 0; border-radius: 22px; overflow: hidden; box-shadow: 0 10px 40px rgba(80, 30, 90, .35); }
+#privdlg::backdrop { background: rgba(60, 20, 70, .45); }
+#privdlg iframe { display: block; width: 100%; height: 74vh; border: 0; }
+#privdlg button { margin: 0; border-radius: 0; box-shadow: none; }
 </style>
 <script>
 // 오류 기록 (최근 20개, 이 기기에만). 개발자 탭에서 보고 복사한다
@@ -152,6 +275,7 @@ addEventListener('unhandledrejection', e => logErr(String(e.reason?.message || e
   <header>
     <img alt="" id="logo">
     <div><h1>SaJuTing</h1><small>사주 × MBTI 궁합 소개팅 💘 베타</small></div>
+    <span id="whoami" aria-label="지금 접속한 이름"></span>
     <button type="button" id="devbtn" tabindex="-1" aria-hidden="true"></button>
   </header>
   <p id="notice" class="card" hidden></p>
@@ -206,13 +330,13 @@ addEventListener('unhandledrejection', e => logErr(String(e.reason?.message || e
       <input name="nickname" required maxlength="20" autocomplete="nickname">
       <p class="hint" id="nickhint" hidden></p>
       <div class="row">
-        <div><label>나</label><select name="gender"><option value="M">남자</option><option value="F">여자</option></select></div>
+        <div><label>나</label><select name="gender" required><option value="">고르기</option><option value="M">남자</option><option value="F">여자</option></select></div>
         <div><label>만나고 싶은 상대</label><select name="want"><option value="F">여자</option><option value="M">남자</option></select></div>
       </div>
       <label>지금 사는 곳</label>
       <select name="region" required aria-label="지금 사는 곳"><option value="">고르기</option></select>
-      <label class="check"><input type="checkbox" required> 만 19세 이상입니다.</label>
-      <label class="check"><input type="checkbox" required> 닉네임·성별·출생연도·사는 곳·사주 결과·MBTI·오픈채팅 링크와 참여코드를 추천과 매칭에만 쓰는 데 동의합니다. 생년월일과 시각은 저장하지 않습니다. 카카오에서 받은 닉네임·프로필 사진·이메일·회원번호는 로그인에만 쓰고 다른 사람에게 보이지 않습니다. 가입 시도 횟수 제한을 위해 인터넷 주소(IP)를 2일 동안 보관합니다. 삭제하면 바로 지워지고, 30일 동안 접속하지 않으면 자동으로 삭제됩니다. (<a href="privacy.html" target="_blank">개인정보 처리방침</a>)</label>
+      <label class="check"><input type="checkbox" required> <span>만 19세 이상입니다.</span></label>
+      <label class="check"><input type="checkbox" required> <span>닉네임·성별·출생연도·사는 곳·사주 결과·MBTI·오픈채팅 링크와 참여코드를 추천과 매칭에만 쓰는 데 동의합니다. 생년월일과 시각은 저장하지 않지만, 추천 상대에게 보이는 사주 8글자와 나이로 생일을 짐작할 수는 있습니다. 카카오에서 받은 닉네임·프로필 사진·이메일·회원번호는 로그인에만 쓰고 다른 사람에게 보이지 않습니다. 가입 시도 횟수 제한을 위해 인터넷 주소(IP)를 2일 동안 보관합니다. 삭제하면 바로 지워지고, 30일 동안 접속하지 않으면 자동으로 삭제됩니다. (<a href="privacy.html">개인정보 처리방침</a>)</span></label>
       <button>가입하고 추천 보기 💘</button>
     </fieldset>
   </form>
@@ -226,18 +350,6 @@ addEventListener('unhandledrejection', e => logErr(String(e.reason?.message || e
   </section>
 
   <section id="home" hidden>
-    <details class="card" id="mychat" hidden>
-      <summary><b>💬 내 오픈채팅 링크</b> <small class="muted">· 눌러서 넣기·고치기</small> <small class="error" id="chatwarn"></small></summary>
-      <form id="chatform">
-        <p class="hint">매칭된 사람 중 내가 ✨[오픈채팅 열어 주기]를 누른 사람에게만 공개돼요. 만들기: 카카오톡 → 채팅 탭 오른쪽 위 💬 → 오픈채팅 → 1:1 채팅방 만들기 → 링크 복사. 공유 글을 통째로 붙여 넣어도 링크만 골라 저장해요.</p>
-        <label>1:1 오픈채팅 링크</label>
-        <input name="chat_url" required aria-label="1:1 오픈채팅 링크" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://open.kakao.com/o/...">
-        <label>참여코드 (선택, 추천)</label>
-        <input name="chat_code" aria-label="참여코드" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="방에 건 참여코드">
-        <p class="hint">참여코드를 걸어 두면 링크가 퍼져도 모르는 사람은 못 들어와요. 언제든 여기서 바꿀 수 있어요.</p>
-        <button>저장</button>
-      </form>
-    </details>
     <div id="list"></div>
     <button type="button" class="link" id="del">내 정보 삭제</button>
     <p class="hint" style="text-align:center">30일 동안 접속하지 않으면 프로필이 자동으로 삭제돼요.</p>
@@ -265,6 +377,8 @@ addEventListener('unhandledrejection', e => logErr(String(e.reason?.message || e
   <footer class="credit"><a href="https://github.com/hong3007/SaJuTing/blob/main/LICENSE" target="_blank" rel="noopener" title="모든 권리 보유 (라이선스)">© 2026 말복이의코드방앗간</a> ·
     <a href="privacy.html">개인정보처리방침</a> · <a href="mailto:seohong81@naver.com" title="seohong81@naver.com">문의</a></footer>
   <div id="msg" role="status" aria-live="polite"></div>
+  <div id="fx" hidden></div>
+  <dialog id="privdlg"><iframe title="개인정보 처리방침"></iframe><button type="button">닫기</button></dialog>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js" integrity="sha384-4RnGKb1krO046f4yw6yIyA/8g9KmPKLFg0QzMZ7aYAXysGLEMEPVzJU6Yf9FENm4" crossorigin="anonymous"></script>
@@ -280,7 +394,7 @@ const MBTI = ['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','IS
 const $ = s => document.querySelector(s);
 $('#logo').src = $('link[rel="apple-touch-icon"]').href;   // 왼쪽 위 로고 = 앱 아이콘 (2026-11-29 Gemini 고양이 아이콘)
 const join = $('#join'), home = $('#home'), list = $('#list');
-let me = load(), cands = [], msgTimer;
+let me = load(), cands = [], myChat = null, msgTimer;
 
 // 카카오 로그인 (Supabase Auth). 카카오에서 돌아오면 주소 # 뒤에 access_token이 붙어 온다.
 // 이 열쇠(1시간 유효)는 가입·불러오기 때만 쓰고, 그 뒤로는 기기 열쇠(token)로 다닌다.
@@ -294,7 +408,7 @@ let jwt = (() => {
   try { went = +localStorage.getItem(KAKAO_GO) || 0; localStorage.removeItem(KAKAO_GO); } catch {}
   if (t || err) history.replaceState(null, '', location.pathname);   // 주소에서 지우기
   if (err) { logErr('카카오 로그인 실패: ' + err); msg('카카오 로그인을 못 했어요. 다시 눌러 주세요', true); }   // 주소 문구를 화면에 그대로 띄우지 않는다
-  if (t && Date.now() - went > 15 * 60e3) { logErr('내가 시작하지 않은 카카오 로그인 열쇠를 버림'); t = null; }
+  if (t && Date.now() - went > 15 * 60e3) { logErr('내가 시작하지 않은 카카오 로그인 열쇠를 버림'); t = null; setTimeout(() => msg('로그인 시간이 지났어요. 카카오 버튼을 한 번 더 눌러 주세요', true), 300); }
   else if (t) logErr('카카오에서 돌아옴 (로그인 열쇠 받음)');
   try { if (t) sessionStorage.setItem(JWT, t); return t || sessionStorage.getItem(JWT); } catch { return t; }
 })();
@@ -361,17 +475,27 @@ function item(c) {
        ${c.chat_code ? '<p class="hint">참여코드는 [오픈채팅 들어가기]를 누를 때 복사돼요. 들어갈 때 붙여 넣으세요.</p>' : ''}
        ${c.reported ? '<p class="hint">링크가 안 열린다고 알렸어요. 상대가 고치면 여기에 새 링크가 떠요.</p>'
          : `<button type="button" class="link" data-act="report" data-i="${c.i}">링크가 안 열려요</button>`}`
-    : c.can_open ? '' : '<p class="hint">💌 매칭 성공! 상대가 오픈채팅을 열어 주면 여기에 [오픈채팅 들어가기]가 떠요.</p>';
+    : c.can_open ? '' : `<div class="kakao wait">⏳ ${esc(c.nickname)}님이 오픈채팅 열어 주길 기다리는 중<span class="dots"></span>
+       <small>열어 주면 여기에 [오픈채팅 들어가기]랑 참여코드가 떠요 (앱을 다시 열거나 1분 안에 저절로)</small></div>`;
+  // 링크는 한 번 넣으면 다음 매칭 카드에도 채워져 있다. 신고가 오면 열어 준 카드에 고치는 칸이 다시 나온다
+  const chatForm = label => `<form class="chatin" data-i="${c.i}">
+       <input name="chat_url" aria-label="1:1 오픈채팅 링크" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="1:1 오픈채팅 링크 붙여 넣기" value="${esc(myChat?.chat_url || '')}">
+       <input name="chat_code" aria-label="참여코드" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="참여코드 (선택, 추천)" value="${esc(myChat?.chat_code || '')}">
+       <button class="special">${label}</button>
+       <p class="hint">만들기: 카카오톡 → 채팅 탭 오른쪽 위 💬 → 오픈채팅 → 1:1 채팅방 → 링크 복사. 참여코드를 걸어 두면 링크가 퍼져도 모르는 사람은 못 들어와요. 공유 글을 통째로 붙여 넣어도 링크만 골라 저장해요.</p>
+     </form>`;
   const mine = !c.can_open ? ''
-    : c.opened_by_me ? '<p class="hint">💬 내 오픈채팅을 열어 줬어요. 상대가 들어오길 기다려요.</p>'
-    : `<button class="special" data-act="open" data-i="${c.i}">✨ 오픈채팅 열어 주기</button>
-       <p class="hint">열어 줘야 상대가 연락할 수 있어요. 열어 줄지는 내가 정해요 😎</p>`;
+    : c.opened_by_me ? `<div class="kakao">💬 내 오픈채팅을 열어 줬어요<small>${esc(c.nickname)}님 화면에 [오픈채팅 들어가기]가 떴어요. 카톡에서 대화가 시작되길 기다려요</small></div>` +
+      (myChat?.reports ? `<div class="kakao warn">⚠️ 매칭된 ${myChat.reports}명이 링크가 안 열린대요. 새 링크로 고쳐 주세요</div>` + chatForm('고친 링크 저장')
+        : `<details class="relink"><summary class="muted">링크·참여코드 바꾸기</summary>${chatForm('바꾼 링크 저장')}</details>`)
+    : `<div class="kakao wait">⏳ ${esc(c.nickname)}님은 내가 열어 주길 기다리는 중<span class="dots"></span>
+       <small>열어 줘야 상대가 연락할 수 있어요. 열어 줄지는 내가 정해요 😎</small></div>` + chatForm('✨ 저장하고 열어 주기');
   const action = c.matched ? theirs + mine + share
     : c.liked_by_me ? '<p class="hint">상대도 [연락하기]를 누르면 매칭돼요. 14일 동안 답이 없으면 사라지고 다시 보낼 수 있어요. 마음이 바뀌면 위의 ✕로 취소해요.</p>'
     : `<button data-act="like" data-i="${c.i}">연락하기 💌</button>`;
-  return `<details class="card item"${c.matched ? ' open' : ''}>
+  return `<details class="card item" data-id="${c.id}"${c.matched ? ' open' : ''}>
     <summary><span class="rank">${c.i + 1}</span>
-      <span class="who"><b>${esc(c.nickname)}</b><small>${new Date().getFullYear() - c.birth_year}살${c.region ? ' · ' + esc(c.region) : ''} · ${esc(c.mbti || 'MBTI 모름')}</small>${badge}</span>
+      <span class="who"><b>${esc(c.nickname)}</b><small>${new Date().getFullYear() - c.birth_year}살${c.region ? ' · ' + esc(c.region) : ''} · ${esc(c.mbti || 'MBTI 모름')} · <span class="tg"></span></small>${badge}</span>
       <span class="score">${m.total}</span></summary>
     <h3>상대는 ${Saju.nickname(c.saju).emoji} ${esc(Saju.nickname(c.saju).text)} <small class="muted">${esc(Saju.reading(c.saju).type)}</small></h3>
     <p class="read">${esc(Saju.reading(c.saju).tmi)}</p>
@@ -402,18 +526,20 @@ function showPulse(today, total) {
 }
 const settings = rpc('get_settings', {}).then(applySettings, () => {});  // 못 불러오면 기본값
 
-async function refresh() {
-  list.innerHTML = '<p class="muted">불러오는 중…</p>';
+let lastKey = '', lastRefresh = 0;
+async function refresh(quiet) {
+  lastRefresh = Date.now();
+  if (!quiet) list.innerHTML = '<p class="muted">불러오는 중…</p>';
   await settings;
   let rows, mc;
   try { [rows, mc] = await Promise.all([rpc('candidates', { my_id: me.id, my_token: me.token }), rpc('my_chat', { my_id: me.id, my_token: me.token })]); }
-  catch (e) { list.innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  catch (e) { if (!quiet) list.innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  const key = JSON.stringify([rows, mc]);
+  if (quiet && key === lastKey) return;                               // 바뀐 게 없으면 그대로 (깜빡임·접힘 방지)
+  lastKey = key;
+  const opened = new Set([...list.querySelectorAll('details.item[open]')].map(d => d.dataset.id));
   // 내 오픈채팅 링크: 매칭 상대가 안 열린다고 알렸으면 펼쳐서 알려 준다
-  const cf = $('#chatform');
-  if (!$('#mychat').open) { cf.chat_url.value = mc.chat_url || ''; cf.chat_code.value = mc.chat_code || ''; }   // 입력 중이면 덮어쓰지 않음
-  $('#mychat').hidden = !(mc.gender === 'F' || mc.gender === mc.want);  // 오픈채팅을 열어 주는 쪽에만 보인다
-  $('#chatwarn').textContent = mc.reports ? `매칭된 ${mc.reports}명이 링크가 안 열린대요. 새로 만들어 고쳐 주세요` : '';
-  if (mc.reports) $('#mychat').open = true;
+  myChat = mc;                                                        // 내 오픈채팅 링크·받은 신고 수 (매칭 카드에서 씀)
   const mine = { saju: Saju.unpack(me.saju), mbti: me.mbti };
   cands = rows.flatMap(r => {                                         // 다른 사람이 보낸 사주 값은 unpack에서 검사
     try { const saju = Saju.unpack(r.saju); return [{ ...r, saju, m: Saju.match(mine, { saju, mbti: r.mbti }) }]; } catch { return []; }
@@ -426,11 +552,137 @@ async function refresh() {
     `<h2>✨ 궁합 TOP ${TOP}</h2>` +
     (top.length ? top.map(item).join('') : '<p class="muted">아직 추천할 사람이 없어요. 링크를 친구에게 알려 주세요!</p>') +
     (more.length ? '<h2>💌 연락하기를 주고받은 사람</h2>' + more.map(item).join('') : '');
+  for (const d of list.querySelectorAll('details.item')) if (opened.has(d.dataset.id)) d.open = true;   // 펼쳐 둔 카드 유지
+  fxNews();
+}
+
+// 개인정보 처리방침: 다른 페이지로 넘어가지 않고 앱 위 팝업으로 연다 (가입하다 쓴 내용이 남게)
+const privdlg = $('#privdlg');
+document.addEventListener('click', e => {
+  if (!e.target.closest('a[href="privacy.html"]') || !privdlg.showModal) return;   // 아주 오래된 브라우저는 그냥 페이지로 이동
+  e.preventDefault();
+  const f = privdlg.querySelector('iframe'); if (!f.src) f.src = 'privacy.html';
+  privdlg.showModal();
+});
+privdlg.querySelector('button').addEventListener('click', () => privdlg.close());
+
+// 켜 둔 채 기다려도 새 매칭·열어 준 링크가 보이게 (2026-11-29 검토: 상대가 열어 줘도 화면이 안 바뀌던 문제)
+function autoRefresh() {
+  if (!me || document.hidden || !fx.hidden || list.contains(document.activeElement) || Date.now() - lastRefresh < 20e3) return;
+  refresh(true);
+}
+document.addEventListener('visibilitychange', autoRefresh);
+setInterval(autoRefresh, 60e3);
+
+// ── 재미 효과 ──
+const fx = $('#fx'); let fxDone = null, fxT = [];
+function fxOpen(html, done) {
+  fxT.forEach(clearTimeout); fxT = []; fxDone = done || null;
+  fx.innerHTML = html; fx.classList.remove('fx-shake'); fx.hidden = false;
+}
+function fxClose() {
+  fxT.forEach(clearTimeout); fxT = []; fx.hidden = true; fx.innerHTML = '';
+  const d = fxDone; fxDone = null; d && d();
+}
+fx.addEventListener('click', e => {                                    // 아무 데나 누르면 닫힘(사주 공개는 건너뛰기). 큰 버튼은 목록으로
+  const go = e.target.closest('.fx-go'); fxClose();
+  if (go) list.scrollIntoView({ behavior: 'smooth' });
+});
+const fxAt = (ms, f) => fxT.push(setTimeout(f, ms));
+// 하트·폭죽 파티클: 가운데서 사방으로
+function fxBurst(set, n) {
+  const st = fx.querySelector('.fx-stage'); if (!st) return;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('span'); p.className = 'fx-p'; p.textContent = set[i % set.length]; st.append(p);
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 220;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      p.style.transform = `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d - 60}px) rotate(${Math.random() * 720 - 360}deg) scale(${.7 + Math.random()})`;
+      p.style.opacity = 0;
+    }));
+    setTimeout(() => p.remove(), 1400);
+  }
+}
+// ① 매칭 성사: 냥이 둘이 달려와 이마 쿵 → 하트 눈 → 하트 폭발 → 춤
+function fxMatch(name, score, canOpen) {
+  fxOpen(`<div class="fx-stage fx-match">
+      <div class="fx-title">매칭 성사!!!<small>ㄹㅇ 운명 실화냐 🔥</small></div>
+      <div class="fx-cat fx-l"><span class="fx-a">😼</span><span class="fx-b">😻</span></div>
+      <div class="fx-cat fx-r"><span class="fx-a">😼</span><span class="fx-b">😻</span></div>
+      <div class="fx-bonk">쿵!!</div><div class="fx-stars">💫✨💫</div>
+      <div class="fx-score">나 × ${esc(name)} 궁합 <b>${score}점</b></div>
+      <div class="fx-btns"><button type="button" class="fx-go">${canOpen ? '오픈채팅 열어 주러 가기 💬' : '카드 보러 가기 💬'}</button><button type="button" class="fx-no">닫기</button></div>
+    </div>`);
+  fxAt(900, () => { fx.classList.add('fx-shake'); fxBurst(['💖', '💘', '💗', '💕', '✨', '🎉'], 36); });
+  fxAt(1500, () => fxBurst(['🎊', '🎉', '💞', '🌸'], 24));
+}
+// ② 누가 나에게 연락하기: 편지가 날아와 퍽 → 놀란 냥이 → 말풍선 → 양옆 눈알
+function fxLike(score) {
+  fxOpen(`<div class="fx-stage">
+      <div class="fx-bubble">야 누가 너한테 연락하기 눌렀어 ㄷㄷ<small>궁합 ${score}점짜리임 👀</small></div>
+      <div class="fx-mail"><span>💌</span></div><div class="fx-boom">💥</div><div class="fx-shock"><span>🙀</span></div>
+      <div class="fx-beat"><span>두근두근 💓</span></div>
+      <div class="fx-btns"><button type="button" class="fx-go">누군지 보러 가기 👀</button><button type="button" class="fx-no">이따 볼게</button></div>
+    </div><div class="fx-peek">👀</div><div class="fx-peek fx-r">👀</div>`);
+  fxAt(1100, () => fx.classList.add('fx-shake'));
+}
+// ③ 연애 사주 공개 직전 (약 4.5초, 누르면 건너뜀): 99%에서 12%로 떨어지는 킹받는 진행 막대 → 수정구 흔들기 → 두구두구
+function fxFort(done) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done && done();
+  fxOpen(`<div class="fx-stage fx-fort">
+      <div class="fx-seer"><span>😼</span></div><div class="fx-ball">🔮</div>
+      <div class="fx-say"></div><div class="fx-bar"><div class="fx-fill"></div></div><div class="fx-pct">0%</div><div class="fx-flash"></div>
+    </div><div class="fx-skip">누르면 건너뛰기</div>`, done);
+  const q = c => fx.querySelector(c), say = t => { const el = q('.fx-say'); if (el) el.innerHTML = `<span>${t}</span>`; };
+  let shown = 0, tick;
+  const bar = (p, sec) => {                                            // 막대와 % 숫자를 함께 움직인다
+    const f = q('.fx-fill'); if (!f) return;
+    f.style.setProperty('--t', sec + 's'); f.style.width = p + '%';
+    clearInterval(tick); const from = shown, t0 = performance.now();
+    tick = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / (sec * 1000)), el = q('.fx-pct');
+      shown = Math.round(from + (p - from) * (1 - (1 - k) ** 3));
+      if (el) el.textContent = shown + '%';
+      if (k >= 1 || !el) clearInterval(tick);
+    }, 30);
+  };
+  fxAt(0, () => { say('생일 접수 완료 ✍️'); bar(38, .7); });
+  fxAt(700, () => { say('사주 8글자 뽑는 중... 🔮'); bar(71, .8); });
+  fxAt(1500, () => { say('어머 이 사주 뭐야 😳'); bar(99, .6); });
+  fxAt(2150, () => { say('ㅋ 다시 봄'); bar(12, .25); q('.fx-stage')?.classList.add('fx-shake'); });   // 킹받는 포인트
+  fxAt(2500, () => { say('안 나와서 흔드는 중 ㅋㅋㅋ'); q('.fx-ball')?.classList.add('fx-shaking'); bar(87, .9); });
+  fxAt(3400, () => { say('두구두구두구 🥁🥁'); q('.fx-ball')?.classList.remove('fx-shaking'); bar(100, .5); });
+  fxAt(4000, () => { q('.fx-flash')?.classList.add('fx-on'); fxBurst(['✨', '🌟', '💖', '🔮'], 26); say('공개!!! 🎉'); });
+  fxAt(4450, () => { clearInterval(tick); fxClose(); });
+}
+// 새로 생긴 매칭·연락하기를 한 번씩만. 이 기기에서 처음 보는 거면 지금 있는 건 조용히 기억만 한다
+function fxNews() {
+  const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const M = 'sajuting.seen.match', L = 'sajuting.seen.like', sm = get(M), sl = get(L);
+  const nm = sm && cands.find(c => c.matched && !sm.includes(c.id));
+  const nl = sl && cands.find(c => c.likes_me && !c.matched && !sl.includes(c.id));
+  put(M, cands.filter(c => c.matched).map(c => c.id));
+  put(L, [...new Set([...(sl || []), ...cands.filter(c => c.likes_me).map(c => c.id)])]);
+  if (fx.hidden) { if (nm) fxMatch(nm.nickname, nm.m.total, nm.can_open); else if (nl) fxLike(nl.m.total); }
 }
 
 // 화면 상태: 첫 화면(#hero) → [지금 해 보기] 생일 입력 → 내 연애 사주 미리보기 → [카카오로 시작하기]
 //           / 카카오에서 돌아옴(가입 칸 열림) / 가입 후(홈)
+// 손님 이름: 이 브라우저에서 처음 한 번 정하고 계속 같은 이름
+function guestName() {
+  const K = 'sajuting.guest';
+  try { const g = localStorage.getItem(K); if (g) return g; } catch {}
+  // 어떻게·어디서 10 × 무엇을 12 × 어떤 10 = 1,200가지 (2026-11-29 사용자: "몰래 츄르 먹는 섹시한 고양이" 이런 식). 어느 것끼리 붙여도 말이 되게 고름
+  const how = ['몰래', '신나게', '열심히', '눈치 보며', '새벽에', '햇살 아래서', '소파 위에서', '이불 속에서', '창가에서', '조용히'];
+  const act = ['낮잠 자는', '츄르 먹는', '꾹꾹이 하는', '식빵 굽는', '우다다 하는', '기지개 켜는', '골골송 부르는', '하품하는', '꼬리 흔드는', '털 고르는', '사냥 놀이 하는', '박스 탐험하는'];
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const looks = ['섹시한', '시크한', '도도한', '통통한', '귀여운', '수상한', '소심한', '당당한', '엉뚱한', '배고픈'];
+  const g = pick(how) + ' ' + pick(act) + ' ' + pick(looks) + ' 고양이';
+  try { localStorage.setItem(K, g); } catch {}
+  return g;
+}
 function show(justJoined) {
+  $('#whoami').textContent = me ? '😺 ' + me.nickname : '🐾 ' + guestName();
   const fresh = !me && !jwt && !peek && !trying;
   $('#hero').hidden = !fresh; $('#start').hidden = !!(me || jwt) || !peek;
   join.hidden = !!me || fresh; home.hidden = !me;
@@ -462,7 +714,7 @@ function sajuView(saju, mbti, friend) {
     <h3>이런 사람 만나야 함</h3>${lis(rd.meet)}
     <h3>💍 결혼하면?</h3>${lis(rd.marry)}
     <p class="hint">⚠️ ${esc(rd.avoid)}</p>
-    <p class="hint">${friend ? '' : '추천 목록 사주 칸 색으로 상대 기운 확인 가능: 초록 목 · 빨강 화 · 노랑 토 · 회색 금 · 파랑 수. '}재미로 보는 풀이임!</p>
+    <p class="hint">사주는 재미로 봐 주세요 😸</p>
     <h3>${friend ? '' : '내 '}사주 8글자 <small class="muted">${esc(mbti || 'MBTI 모름')}</small></h3>${pillarsHtml(saju)}`;
   return { rd, fs, nick, body };
 }
@@ -476,7 +728,7 @@ const friendUrl = (saju, mbti, name) => BASE + '?f=' + Saju.pack(saju).flat().ma
     if (!/^(?:[0-9ab]{2}){3,4}$/.test(f)) return;
     const d = [...f].map(c => parseInt(c, 36)), saju = Saju.unpack(d.flatMap((n, i) => i % 2 ? [] : [[n, d[i + 1]]]));
     const mbti = /^[EI][NS][TF][JP]$/.test(q.get('m')) ? q.get('m') : '', name = (q.get('n') || '').trim();
-    const nameOk = /^[\p{L}\p{N} _.-]{1,20}$/u.test(name);           // 닉네임처럼 생긴 것만 (가짜 공지 같은 문구 막기)
+    const nameOk = /^[^<>:/\\\n]{1,20}$/u.test(name);           // 닉네임처럼 생긴 것만 (가짜 공지 같은 문구 막기)
     const v = sajuView(saju, mbti, true), box = $('#friend');
     box.innerHTML = `<summary class="nickbox"><span class="emoji">${v.nick.emoji}</span><b class="nick">${esc(v.nick.text)}</b>
         <small class="muted">${nameOk ? esc(name) + '님이 공유한' : '공유받은'} 연애 사주 · 오늘 <span class="stars">${star(v.fs[2].stars)}</span> · <span class="tg"></span></small></summary>${v.body}
@@ -527,9 +779,12 @@ async function copy(text, done) {
 
 list.addEventListener('click', async e => {
   const a = e.target.closest('a[data-code]');                         // [오픈채팅 열기]: 참여코드를 복사하고 링크로 간다
-  if (a?.dataset.code) {                                              // 카톡 앱 안 브라우저 등은 복사가 안 될 수 있어 결과대로 알린다
-    const code = a.dataset.code, no = () => msg(`복사가 안 됐어요. 참여코드 ${code}를 직접 입력해 주세요`, true);
-    try { navigator.clipboard.writeText(code).then(() => msg('참여코드를 복사했어요. 들어갈 때 붙여 넣으세요'), no); } catch { no(); }
+  if (a?.dataset.code) {                                              // 카톡 앱 안 브라우저 등은 복사가 안 될 수 있어 결과를 보여 준 뒤 넘어간다
+    e.preventDefault();
+    const code = a.dataset.code, href = a.href;
+    const no = () => { alert(`참여코드: ${code}\n\n자동 복사가 안 됐어요. 들어갈 때 이 코드를 직접 입력해 주세요`); location.href = href; };
+    try { navigator.clipboard.writeText(code).then(() => { msg('참여코드를 복사했어요. 들어갈 때 붙여 넣으세요'); setTimeout(() => { location.href = href; }, 900); }, no); } catch { no(); }
+    return;
   }
   const b = e.target.closest('button[data-act]'); if (!b) return;
   e.preventDefault();                                                 // ✕는 카드 제목줄 안에 있어서 카드가 열리고 닫히지 않게
@@ -537,12 +792,6 @@ list.addEventListener('click', async e => {
   if (b.dataset.act === 'share') return share(matchCard(c), '궁합 결과를 복사했어요. 카카오톡 대화창에 붙여 넣으세요');
   b.disabled = true;
   try {
-    if (b.dataset.act === 'open') {
-      pendingOpen = c;                                                // 링크가 없으면 저장할 때 이어서 열어 준다
-      await rpc('open_chat', { my_id: me.id, my_token: me.token, target: c.id });
-      pendingOpen = null; msg(`${c.nickname}님에게 오픈채팅을 열어 줬어요 ✨`);
-      return await refresh();
-    }
     if (b.dataset.act === 'report') {
       if (!confirm(`${c.nickname}님에게 "링크가 안 열려요"를 알릴까요? 상대 화면에 링크를 고쳐 달라는 안내가 떠요.`)) return b.disabled = false;
       await rpc('report_chat', { my_id: me.id, my_token: me.token, target: c.id });
@@ -559,11 +808,7 @@ list.addEventListener('click', async e => {
     if (matched) rpc('get_settings', {}).then(applySettings, () => {});   // 첫 화면 매칭 수 올리기
     await refresh();
   } catch (err) {
-    if (/오픈채팅 링크/.test(err.message)) {                            // 링크가 아직 없음 → 링크 칸을 열어 준다
-      msg(`내 오픈채팅 링크를 저장하면 ${c.nickname}님에게 바로 열려요`);
-      b.disabled = false; $('#mychat').open = true; $('#mychat').scrollIntoView({ behavior: 'smooth' }); return $('#chatform').chat_url.focus();
-    }
-    pendingOpen = null; msg(err.message, true);
+    msg(err.message, true);
     if (me) await refresh();                                          // 상대가 탈퇴했으면 목록에서 빠진다
   }
 });
@@ -617,7 +862,8 @@ join.addEventListener('submit', async e => {
   let p; try { p = peekOf(v); } catch (err) { return msg(err.message, true); }
   try { localStorage.setItem(DRAFT, JSON.stringify(Object.fromEntries(BIRTH.map(k => [k, join[k].value])))); } catch {}
   if (!jwt) {                                                         // 가입 전: 내 연애 사주부터 보여 주고 [카카오로 시작하기]로 이어 준다
-    peek = p; show(); $('#mine').open = true; if (once('peek')) { hit('peek'); hitResult(p); } $('#mine').scrollIntoView({ behavior: 'smooth' });
+    peek = p; if (once('peek')) { hit('peek'); hitResult(p); }
+    fxFort(() => { show(); $('#mine').open = true; $('#mine').scrollIntoView({ behavior: 'smooth' }); });
     return;
   }
   btn.disabled = true;
@@ -632,25 +878,28 @@ join.addEventListener('submit', async e => {
 });
 
 // 오픈채팅 링크: 카톡 공유 글("오픈채팅 '닉' https://open.kakao.com/o/...")을 통째로 붙여 넣어도 링크만 골라낸다. 모양이 틀리면 서버가 거절
-let pendingOpen = null;
-$('#mychat').addEventListener('toggle', e => { if (!e.target.open) pendingOpen = null; });   // 링크 칸을 닫으면 예약한 열어 주기도 취소
-const chatUrl = t => ((t || '').match(/https?:\/\/open\.kakao\.com\/o\/[A-Za-z0-9]+/) || [(t || '').trim()])[0].replace(/^http:/, 'https:');
-$('#chatform').addEventListener('submit', async e => {
+const chatUrl = t => { const m = (t || '').match(/(?:https?:\/\/)?open\.kakao\.com\/o\/([A-Za-z0-9]+)/i); return m ? 'https://open.kakao.com/o/' + m[1] : (t || '').trim(); };
+list.addEventListener('submit', async e => {
+  const f = e.target.closest('form.chatin'); if (!f) return;
   e.preventDefault();
-  const f = e.target, btn = f.querySelector('button');
+  const c = cands[f.dataset.i], btn = f.querySelector('button');
   btn.disabled = true;
   try {
-    await rpc('set_chat', { my_id: me.id, my_token: me.token, url: chatUrl(f.chat_url.value), code: f.chat_code.value.trim() });
-    msg('오픈채팅 링크를 저장했어요');
-    const p = pendingOpen; pendingOpen = null;                        // ✨[오픈채팅 열어 주기]를 누르고 링크를 넣은 경우: 이어서 열어 준다 (실패해도 한 번만)
-    if (p) {
-      try { await rpc('open_chat', { my_id: me.id, my_token: me.token, target: p.id }); msg(`${p.nickname}님에게 오픈채팅을 열어 줬어요 ✨`); }
-      catch (err) { msg(err.message, true); }
-    }
-    $('#mychat').open = false; await refresh();
-  } catch (err) { msg(err.message, true); }
-  btn.disabled = false;
+    await rpc('set_chat', { my_id: me.id, my_token: me.token, url: chatUrl(f.chat_url.value), code: f.chat_code.value.trim() });   // 고치면 받은 신고도 지워짐
+    if (!c.opened_by_me) {
+      await rpc('open_chat', { my_id: me.id, my_token: me.token, target: c.id });
+      msg(`${c.nickname}님에게 오픈채팅을 열어 줬어요 ✨`);
+    } else msg('링크를 고쳤어요. 열어 준 사람들 화면에 새 링크가 떠요');
+    await refresh();
+  } catch (err) {
+    msg(err.message, true);
+    // 틀린 칸을 빨갛게 (2026-11-29 사용자 요청). 다시 입력하면 원래대로
+    const bad = /참여코드/.test(err.message) ? f.chat_code : /링크/.test(err.message) ? f.chat_url : null;
+    if (bad) { bad.setAttribute('aria-invalid', 'true'); bad.focus(); }
+    btn.disabled = false;
+  }
 });
+list.addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
 
 // 카카오 로그인: Supabase가 카카오 로그인 화면으로 보냈다가 이 페이지로 돌려보낸다
 function kakaoGo() {
