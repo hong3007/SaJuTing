@@ -361,7 +361,7 @@ const bootTick = setInterval(() => document.body.classList.contains('ready') ? c
     <fieldset id="acct" hidden disabled>                              <!-- 카카오 로그인 뒤에만 (disabled면 필수 칸 검사도 안 함) -->
       <p class="hint">거의 다 왔어요! 추천에 보일 정보만 더 넣어 주세요.</p>
       <label>닉네임</label>
-      <input name="nickname" required maxlength="20" autocomplete="nickname">
+      <input name="nickname" required maxlength="10" autocomplete="nickname" placeholder="10자까지">
       <p class="hint" id="nickhint" hidden></p>
       <div class="row">
         <div><label>나</label><select name="gender" required><option value="">고르기</option><option value="M">남자</option><option value="F">여자</option></select></div>
@@ -737,8 +737,9 @@ function show(justJoined) {
       <small class="muted">${me ? esc(me.nickname) + '님의' : '내'} 연애 사주 · 오늘 <span class="stars">${star(v.fs[2].stars)}</span> · <span class="tg"></span></small></summary>
     <button type="button" class="ghost" id="myshare">내 연애 사주 공유하기 💌</button>${v.body}`;
   if (justJoined) mine.open = true;
-  myCard = { title: `${me ? me.nickname + '님은' : '나는'} ${v.nick.emoji} ${v.nick.text}`, description: `올해 연애운 ${star(v.fs[0].stars)} · ${v.rd.type}
-💍 ${v.rd.marry[0].split('. ')[0]}`,   // 결혼 풀이 첫 문장 (2026-11-30 사용자 요청)
+  // 카톡 카드 글은 잘리니까 짧고 자극적으로, 자세한 건 그림에 (2026-11-30 사용자: "글자 부분은 짤리는데 더 간단하지만 자극적인 공유")
+  const ys = v.fs[0].stars, hook = ys >= 4 ? `🔥 올해 연애운 ${star(ys)} 터짐` : ys <= 2 ? `😇 올해 연애운 ${star(ys)} 실화냐` : `🔮 올해 연애운 ${star(ys)} 나옴`;
+  myCard = { title: hook, description: '너는 몇 개? 생일만 넣으면 1초 컷 👀',
              button: '연애 사주 보러 가기', lines: [v.rd.tmi, '💍 ' + v.rd.marry[0].split('. ')[0]],
              img: { label: `${me ? me.nickname + '님의 ' : ''}연애 사주`, emoji: v.nick.emoji, title: v.nick.text, sub: v.rd.type + (mbti ? ' · ' + mbti : ''),
                     rows: [`올해 연애운 ${star(v.fs[0].stars)}`, `오늘 연애운 ${star(v.fs[2].stars)}`, '💍 ' + v.rd.marry[0].split('. ')[0]] }, url: friendUrl(saju, mbti, me?.nickname) };
@@ -785,9 +786,8 @@ $('#mine').addEventListener('click', e => { if (e.target.id === 'myshare') share
 
 const matchCard = c => {
   const why = [...c.m.saju.reasons, ...(c.m.mbti ? c.m.mbti.reasons : [])].filter(r => r.pts > 0).map(r => r.text);
-  return { title: `${me.nickname} × ${c.nickname} 궁합 ${c.m.total}점 💘`, description: `${why.slice(0, 2).join(' · ') || '사주 × MBTI 궁합 소개팅'}
-💍 ${c.m.marry[0].split(' → ')[1].split('. ')[0]}`,   // 둘이 결혼하면 한 줄 (2026-11-30)
-           img: { label: '사주 × MBTI 궁합', emoji: '💘', title: `${me.nickname} × ${c.nickname}`,
+  return { title: c.m.total >= 80 ? `💘 우리 궁합 ${c.m.total}점 찰떡 인정` : `💘 우리 궁합 ${c.m.total}점 실화?`, description: '너도 찰떡 상대 찾아 봐 👀',   // 짧고 자극적으로, 자세한 건 그림에
+           img: { label: '사주 × MBTI 궁합', emoji: '💘', title: [me.nickname, c.nickname],
                   sub: `궁합 ${c.m.total}점 · 사주 ${c.m.saju.score}점${c.m.mbti ? ` · MBTI ${c.m.mbti.score}점` : ''}`,
                   rows: [...why.slice(0, 2), '💍 ' + c.m.marry[0].split(' → ')[1].split('. ')[0]] },
            button: '나도 궁합 보기', lines: ['💍 ' + c.m.marry[0], `사주 ${c.m.saju.score}점${c.m.mbti ? ` · MBTI ${c.m.mbti.score}점` : ''}`, ...why.slice(0, 3).map(t => '· ' + t)] };
@@ -820,13 +820,15 @@ async function drawCard(img) {
     while (t.length > 1 && x.measureText(t).width > 640) t = t.slice(0, -2) + '…';
     x.fillStyle = color; x.fillText(t, W / 2, y);
   };
-  say(img.label, 30, 'Jua, sans-serif', '#a08bb0', 112);
-  x.font = '120px system-ui, sans-serif'; x.fillText(img.emoji, W / 2, 270);
-  say(img.title, 62, 'Jua, sans-serif', grad(80, 0, 720, 0, ['#ff5fa2', '#a78bfa']), 370);
-  say(img.sub, 30, '"Gowun Dodum", sans-serif', '#a08bb0', 422);
-  x.fillStyle = '#f6dcea'; x.fillRect(120, 462, 560, 3);
-  img.rows.slice(0, 4).forEach((r, i) => say(r, 36, 'Jua, sans-serif', '#6b4c86', 520 + i * 54));
-  say('SaJuTing 🐱 나도 해 보기', 28, 'Jua, sans-serif', '#ff5fa2', 728);
+  const pink = grad(80, 0, 720, 0, ['#ff5fa2', '#a78bfa']), pair = Array.isArray(img.title);   // 궁합: 이름 / × / 이름 세 줄 (2026-11-30 사용자 요청)
+  say(img.label, 30, 'Jua, sans-serif', '#a08bb0', pair ? 100 : 120);
+  x.font = `${pair ? 80 : 120}px system-ui, sans-serif`; x.fillText(img.emoji, W / 2, pair ? 190 : 290);
+  if (pair) { say(img.title[0], 60, 'Jua, sans-serif', pink, 285); say('×', 40, 'Jua, sans-serif', '#a08bb0', 345); say(img.title[1], 60, 'Jua, sans-serif', pink, 420); }
+  else say(img.title, 62, 'Jua, sans-serif', pink, 400);
+  const top = pair ? 478 : 455;
+  say(img.sub, 30, '"Gowun Dodum", sans-serif', '#a08bb0', top);
+  x.fillStyle = '#f6dcea'; x.fillRect(120, top + 34, 560, 3);
+  img.rows.slice(0, 4).forEach((r, i) => say(r, 36, 'Jua, sans-serif', '#6b4c86', top + 94 + i * 54));
   return cv;
 }
 const cardUrls = new Map();                                           // 같은 카드를 또 공유하면 다시 안 올림
