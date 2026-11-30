@@ -1139,6 +1139,5 @@ $('#resetreg').addEventListener('click', () => adminCall('reset_register').then(
 
 Promise.all([jwt ? afterKakao() : show(), settings, document.fonts?.ready]).finally(() => setTimeout(() => document.body.classList.add('ready'), 2000 - performance.now()));   // 로딩 멘트 몇 개 보게 최소 2초
 </script>
-<script src="test-gallery.js"></script>
-</body>
+<script src="test-gallery.js"></script></body>
 </html>

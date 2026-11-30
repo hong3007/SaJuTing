@@ -327,23 +327,29 @@
   /** 올해 운의 종류(십신 0~9). fortune()과 같은 식 */
   const yearTheme = (r, p = periods().year) => (((p.g >> 1) - (r.pillars[2].g >> 1) + 5) % 5) * 2 + ((p.g + r.pillars[2].g) % 2);
   const seed = r => r.pillars.reduce((h, p) => (h * 31 + p.g * 12 + p.z) % 1000003, 7);
-  /** 앞말 후보 전부 (시험 페이지·검사도 씀) */
+  const bigrams = s => s.split(' ').flatMap(w => [...w].slice(1).map((c, i) => w[i] + c));   // 낱말 안의 두 글자 묶음
+  /** 앞말 후보 [사주 쪽, MBTI 쪽] (시험 페이지·검사도 씀).
+   *  일주 별명과 같은 두 글자가 든 앞말은 뺌 (2026-12-01 "말이 겹치는 것": "감성 폭발한 순수 다정 감성러", "인복 터진 인복 터진 …" 방지) */
   function moodPool(r, yearStars, mbti) {
     const m = NICK_MOOD[yearStars];
-    if (!m) return [''];
+    if (!m) return [[''], []];
     const ok = /^[EI][NS][TF][JP]$/.test(mbti || ''), band = yearStars >= 4 ? 0 : yearStars === 3 ? 1 : 2;
-    const pool = ok ? [...m[mbti[0] === 'E' ? 0 : 1], ...[...mbti.slice(1)].flatMap(c => NICK_MBTI[c][band])] : m.flat();
-    if (band === 0) r.count.forEach((n, e) => { if (n >= 3) pool.push(...NICK_EL.high[e]); });
-    if (band === 2) r.count.forEach((n, e) => { if (!n) pool.push(...NICK_EL.low[e]); });
-    pool.push(...NICK_THEME[yearTheme(r)][band === 0 ? 0 : 1], ...NICK_SEASON[SEASON[r.pillars[1].z]][band]);
-    if (ok) pool.push(...NICK_TYPE[mbti][band]);
-    if (!r.timeKnown) pool.push(...NICK_NOTIME[band]);
-    return [...new Set(pool)];
+    const sj = ok ? [...m[mbti[0] === 'E' ? 0 : 1]] : m.flat(), mb = [];
+    if (band === 0) r.count.forEach((n, e) => { if (n >= 3) sj.push(...NICK_EL.high[e]); });
+    if (band === 2) r.count.forEach((n, e) => { if (!n) sj.push(...NICK_EL.low[e]); });
+    sj.push(...NICK_THEME[yearTheme(r)][band === 0 ? 0 : 1], ...NICK_SEASON[SEASON[r.pillars[1].z]][band]);
+    if (!r.timeKnown) sj.push(...NICK_NOTIME[band]);
+    if (ok) mb.push(...[...mbti.slice(1)].flatMap(c => NICK_MBTI[c][band]), ...NICK_TYPE[mbti][band]);
+    const name = new Set(bigrams(ILJU[iljuIndex(r.pillars[2].g, r.pillars[2].z)][0]));
+    const clean = a => [...new Set(a)].filter(p => !bigrams(p).some(b => name.has(b)));
+    return [clean(sj), clean(mb)];
   }
-  /** 별명. yearStars = 올해 연애운 별점(없으면 앞말 없음), mbti = 앞말 후보에 반영 */
+  /** 별명. yearStars = 올해 연애운 별점(없으면 앞말 없음), mbti = 앞말 후보에 반영.
+   *  사주가 메인 (2026-12-01): 4명 중 3명은 사주 쪽 앞말(별점·오행·올해 운·계절·시각), 1명만 MBTI 쪽 */
   function nickname(r, yearStars, mbti) {
-    const [name, emoji] = ILJU[iljuIndex(r.pillars[2].g, r.pillars[2].z)], pool = moodPool(r, yearStars, mbti);
-    const mood = pool[seed(r) % pool.length];
+    const [name, emoji] = ILJU[iljuIndex(r.pillars[2].g, r.pillars[2].z)], [sj, mb] = moodPool(r, yearStars, mbti), h = seed(r);
+    const pool = h % 4 === 0 && mb.length ? mb : sj.length ? sj : [''];
+    const mood = pool[Math.floor(h / 4) % pool.length];
     return { text: (mood ? mood + ' ' : '') + name, emoji };
   }
 
@@ -460,10 +466,15 @@
       sa: strong(A), sb: strong(B), A1: ZHI_ANIMAL[Math.min(ya, yb)], A2: ZHI_ANIMAL[Math.max(ya, yb)], IMG1: GAN_IMG[ga], IMG2: GAN_IMG[gb],
     };
   }
+  // 사주가 메인 (2026-12-01): 커플 4쌍 중 2쌍은 일간×배우자 자리 칸, 1쌍은 사주 추가 그룹(띠·오행·기운 채움·점수),
+  // 1쌍만 MBTI 쪽(점수·MBTI 특별 조합이 맞으면 그것, 아니면 MBTI 그룹. 둘 다 없으면 칸)
+  const MBTI_RULE = ['mbtiGrade', 'sameType', 'mix', 'both'];
   function couple(A, B, c) {
-    const x = COUPLE_X.find(([, ok]) => ok(c.s, c.grade));
-    const pool = x ? x[2] : [...(COUPLE[c.gan][c.zhi] || COUPLE[c.gan].none), ...COUPLE_ADD.filter(g => ruleOk(g[1], c)).flatMap(g => g[2])].map(t => fillIn(t, c));
-    return pool[(seed(A) + seed(B)) % pool.length];
+    const h = seed(A) + seed(B), x = COUPLE_X.find(([, ok]) => ok(c.s, c.grade)), add = COUPLE_ADD.filter(g => ruleOk(g[1], c));
+    const isM = g => Object.keys(g[1]).some(k => MBTI_RULE.includes(k)), cell = COUPLE[c.gan][c.zhi] || COUPLE[c.gan].none;
+    const tier = [x ? x[2] : add.filter(isM).flatMap(g => g[2]), add.filter(g => !isM(g)).flatMap(g => g[2]), cell, cell][h % 4];
+    const pool = tier.length ? tier : cell;
+    return fillIn(pool[Math.floor(h / 4) % pool.length], c);
   }
 
   // ── 카톡 공유 카드 글 [조건 설명, 조건, 제목, 설명]: 맞는 것 중에서 공유할 때마다 랜덤 (2026-11-30 "더 다양하고 다채롭게, 도파민 MZ, 앱 목적은 잊지 않게")

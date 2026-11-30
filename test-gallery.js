@@ -38,12 +38,13 @@
     ${table(['유형', '별 4~5', '별 3', '별 1~2'], Object.entries(Saju.NICK_TYPE).map(([k, a]) => [k, ...a.map(list)]))}
     <h3>+ 태어난 계절 · 태어난 시각 모름</h3>
     ${table(['', '별 4~5', '별 3', '별 1~2'], [...Object.entries(Saju.NICK_SEASON), ['시각 모름', Saju.NICK_NOTIME]].map(([k, a]) => [k + (k === '시각 모름' ? '' : '생'), ...a.map(list)]))}
-    <p class="hint">예: ENFP · 별 5 · 불 많음 · 여름생 · 올해 편재 → E 기본 + N·F·P 글자 + ENFP 전용 + 불 많을 때 + 여름 + 편재 별 4~5 문구를 다 모은 뒤, 사람마다 하나로 고정</p>
+    <p class="hint">예: ENFP · 별 5 · 불 많음 · 여름생 · 올해 편재 → E 기본 + N·F·P 글자 + ENFP 전용 + 불 많을 때 + 여름 + 편재 별 4~5 문구를 모은 뒤, 사람마다 하나로 고정. 사주가 메인이라 4명 중 3명은 사주 쪽(별점·오행·올해 운·계절·시각), 1명만 MBTI 쪽(글자·16유형). 일주 별명과 같은 말이 든 앞말은 자동으로 뺌</p>
     <h2>2. 커플 별명 (일간 관계 × 배우자 자리 관계)</h2>
     ${table(['', ...Object.values(ZHI)], Object.entries(GAN).map(([g, gl]) => [`<b>${E(gl)}</b>`, ...Object.keys(ZHI).map(z => Saju.COUPLE[g][z] ? Saju.COUPLE[g][z].map(E).join('<br>') : '<small class="muted">(불가능: 천간합은 음양이 다른 짝)</small>')]))}
-    <h3>+ 추가 그룹 (맞는 그룹을 다 모아 위 칸과 합쳐서 고름) · ${Saju.COUPLE_ADD.length}개</h3>
+    <p class="hint">사주가 메인: 커플 4쌍 중 2쌍은 위 칸, 1쌍은 아래 사주 그룹(띠·오행·기운 채움·점수), 1쌍만 MBTI 쪽(특별 조합 → MBTI 그룹)</p>
+    <h3>+ 추가 그룹 · ${Saju.COUPLE_ADD.length}개</h3>
     ${table(['그룹', '커플 별명 ({A1}{A2} = 두 사람 띠)'], Saju.COUPLE_ADD.map(([l, r, a]) => [E(l) + rule(r), a.map(E).join(' · ')]))}
-    <h3>점수·MBTI 특별 조합 (맞으면 위 표와 추가 그룹 대신 이것만)</h3>
+    <h3>점수·MBTI 특별 조합 (MBTI 쪽 차례일 때, 맞으면 MBTI 그룹 대신 이것)</h3>
     ${table(['조건', '커플 별명'], Saju.COUPLE_X.map(([l, , a]) => [E(l), a.map(E).join(' · ')]))}
     <h2>3. 내 사주 공유 카톡 제목 / 설명 · ${Saju.SHARE_MY.length}개</h2>
     <p class="hint">{Y} 올해 별 · {T} 오늘 별 · {M} MBTI · {NICK} 별명 · {IMG} 일간 이미지 · {ANI} 띠 · {SEASON} 태어난 계절 · {THEME} 올해 운</p>
