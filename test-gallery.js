@@ -23,9 +23,13 @@
 
   gal.innerHTML = `<h1>🧪 공유 카드 모든 조합</h1>
     <p class="hint">시험 페이지라 통계는 안 셉니다. 카톡 제목·설명은 조건이 맞는 것 중에서 공유할 때마다 랜덤, 별명은 사람(커플)마다 하나로 고정.</p>
-    <h2>1. 내 별명 앞말 (올해 별점 × E/I, MBTI 모르면 양쪽 다)</h2>
+    <h2>1. 내 별명 앞말 (기본: 올해 별점 × E/I, MBTI 모르면 양쪽 다)</h2>
     ${table(['올해 별점', 'E', 'I'], [5, 4, 3, 2, 1].map(st => [`★${st}`, ...Saju.NICK_MOOD[st].map(a => a.map(p => E(p || '(앞말 없음)')).join(' · '))]))}
-    <p class="hint">예: "${E(Saju.NICK_MOOD[1][1][4])} 생각 많은 새벽 감성러"</p>
+    <h3>+ MBTI 나머지 글자 (그 사람 글자 것만 후보에 더함)</h3>
+    ${table(['글자', '별 4~5', '별 3', '별 1~2'], Object.entries(Saju.NICK_MBTI).map(([k, a]) => [k, ...a.map(b => b.map(E).join(' · '))]))}
+    <h3>+ 오행 (별 4~5면 3개 이상 많은 오행, 별 1~2면 없는 오행)</h3>
+    ${table(['오행', '많을 때 (별 4~5)', '없을 때 (별 1~2)'], ['목(나무)', '화(불)', '토(흙)', '금(쇠)', '수(물)'].map((n, e) => [n, Saju.NICK_EL.high[e].map(E).join(' · '), Saju.NICK_EL.low[e].map(E).join(' · ')]))}
+    <p class="hint">예: ENFP · 별 5 · 불 많음 → E 기본 + N·F·P 별 4~5 + 불 많을 때 문구를 다 모은 뒤, 사람마다 하나로 고정</p>
     <h2>2. 커플 별명 (일간 관계 × 배우자 자리 관계)</h2>
     ${table(['', ...Object.values(ZHI)], Object.entries(GAN).map(([g, gl]) => [`<b>${E(gl)}</b>`, ...Object.keys(ZHI).map(z => Saju.COUPLE[g][z].map(E).join('<br>'))]))}
     <h3>점수·MBTI 특별 조합 (맞으면 위 표보다 먼저)</h3>

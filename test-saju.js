@@ -254,24 +254,48 @@
   const ganName = g => `${GAN_KO[g]}${EL[g >> 1]}(${GAN_IMG[g]})`;
 
   // 별명 (MZ 말투): 타고난 일주 60가지로 정하고, 올해 연애운 별점에 따라 앞말이 바뀐다
-  // 앞말: 별점 → [E 쪽, I 쪽], MBTI 모르면 둘 다에서. 사람마다 사주 글자로 하나를 고정해서 고름 (2026-11-30 "조합이 다양했으면", 놀림 센 것도 OK)
+  // 앞말 (2026-11-30 "조합이 다양했으면", "MBTI도 다 따져야"): 기본 = 별점 × E/I(모르면 양쪽).
+  // 여기에 MBTI 나머지 글자(N/S·T/F·J/P)와 오행(별 4~5면 강한 오행, 1~2면 없는 오행) 문구를 후보로 더하고, 사람마다 사주 글자로 하나를 고정해서 고름
   const NICK_MOOD = {
-    5: [['폼 미친', '노 젓는 중인', '물 들어온', '인싸력 터진', '플러팅 만렙인', '불타오르는', '광 나는', '각성한'],
+    5: [['폼 미친', '노 젓는 중인', '물 들어온', '인싸력 터진', '플러팅 만렙인', '각성한'],
         ['폼 미친', '숨어도 들키는', '몰래 떡상한', '방에서도 빛나는', '조용히 대박 난', '숨겨 둔 매력 터진', '흐름 탄']],
-    4: [['물 오른', '썸 냄새 맡은', '슬슬 시동 거는', '기세 좋은', '감 잡은', '쑥쑥 크는', '봄 터진'],
-        ['물 오른', '은근 설레는', '혼자 기대 중인', '티 안 나게 신난', '살짝 두근대는', '몰래 웃는', '새순 돋은']],
+    4: [['물 오른', '썸 냄새 맡은', '슬슬 시동 거는', '기세 좋은', '감 잡은'],
+        ['물 오른', '은근 설레는', '혼자 기대 중인', '티 안 나게 신난', '살짝 두근대는', '몰래 웃는']],
     3: [['', '평타 치는', '간 보는 중인', '무난무난한', '밸런스 맞춘'],
         ['', '평타 치는', '눈치 보는 중인', '관망 중인', '잔잔한']],
-    2: [['숨 고르는', '친구랑만 바쁜', '썸만 타는', '잠깐 쉬어 가는', '일단 놀고 보는', '불씨 찾는'],
-        ['숨 고르는', '버퍼링 걸린', '로딩 중인', '답장 3일 걸리는', '읽고 고민하는', '촉촉함 구하는']],
-    1: [['충전 중인', '연애 빼고 다 하는', '친구가 1순위인', '라이터 빌리는', '겨울잠 자는', '연애 휴업 중인'],
+    2: [['숨 고르는', '친구랑만 바쁜', '썸만 타는', '잠깐 쉬어 가는', '일단 놀고 보는'],
+        ['숨 고르는', '버퍼링 걸린', '로딩 중인', '답장 3일 걸리는', '읽고 고민하는']],
+    1: [['충전 중인', '연애 빼고 다 하는', '친구가 1순위인', '겨울잠 자는', '연애 휴업 중인'],
         ['충전 중인', '방구석 충전 중인', '전원 절약 모드인', '동면 중인', '잠수 탄', '이불 밖은 위험한']],
   };
+  // MBTI 글자별: [별 4~5, 별 3, 별 1~2]
+  const NICK_MBTI = {
+    N: [['망상 연애 중인', '상상력 터진'], ['머릿속으로 썸 타는'], ['상상으로만 연애하는', '망상으로 버티는']],
+    S: [['현실 직진하는', '데이트 코스 다 짠'], ['현실 감각 챙긴'], ['맛집만 찾는', '집 앞만 다니는']],
+    T: [['팩트로 플러팅하는', '논리로 꼬시는'], ['장단점 따지는'], ['연애도 분석 중인', '감정 로딩 느린']],
+    F: [['감성 폭발한', '설렘 과다인'], ['공감 장인인'], ['혼자 서사 쓰는', '노래 듣고 우는']],
+    J: [['계획표에 연애 넣은', '고백 일정 잡은'], ['일정표 정리 중인'], ['연애도 조율 중인', '연애는 다음 분기인']],
+    P: [['즉흥 썸 타는', '일단 지르는'], ['흘러가는 대로 사는'], ['내일부터 연애할', '연애 미루는']],
+  };
+  // 오행(목·화·토·금·수): 별 4~5면 많은(3개 이상) 오행, 별 1~2면 없는 오행
+  const NICK_EL = {
+    high: [['쑥쑥 크는', '봄 터진'], ['불타오르는', '점화 완료된'], ['풍년 든', '수확 앞둔'], ['광 나는', '번쩍번쩍한'], ['파도 탄', '물살 탄']],
+    low: [['물 주기 기다리는', '새싹 기다리는'], ['라이터 빌리는', '불씨 찾는'], ['정착 못 한', '발 붙일 데 찾는'], ['날 무뎌진', '광 잃은'], ['촉촉함 구하는', '목마른']],
+  };
   const seed = r => r.pillars.reduce((h, p) => (h * 31 + p.g * 12 + p.z) % 1000003, 7);
-  /** 별명. yearStars = 올해 연애운 별점(없으면 앞말 없음), mbti = 앞말을 E/I 쪽에서 고름 */
+  /** 앞말 후보 전부 (시험 페이지·검사도 씀) */
+  function moodPool(r, yearStars, mbti) {
+    const m = NICK_MOOD[yearStars];
+    if (!m) return [''];
+    const ok = /^[EI][NS][TF][JP]$/.test(mbti || ''), band = yearStars >= 4 ? 0 : yearStars === 3 ? 1 : 2;
+    const pool = ok ? [...m[mbti[0] === 'E' ? 0 : 1], ...[...mbti.slice(1)].flatMap(c => NICK_MBTI[c][band])] : m.flat();
+    if (band === 0) r.count.forEach((n, e) => { if (n >= 3) pool.push(...NICK_EL.high[e]); });
+    if (band === 2) r.count.forEach((n, e) => { if (!n) pool.push(...NICK_EL.low[e]); });
+    return [...new Set(pool)];
+  }
+  /** 별명. yearStars = 올해 연애운 별점(없으면 앞말 없음), mbti = 앞말 후보에 반영 */
   function nickname(r, yearStars, mbti) {
-    const [name, emoji] = ILJU[iljuIndex(r.pillars[2].g, r.pillars[2].z)], m = NICK_MOOD[yearStars];
-    const pool = !m ? [''] : /^[EI]/.test(mbti || '') ? m[mbti[0] === 'E' ? 0 : 1] : [...new Set(m.flat())];
+    const [name, emoji] = ILJU[iljuIndex(r.pillars[2].g, r.pillars[2].z)], pool = moodPool(r, yearStars, mbti);
     const mood = pool[seed(r) % pool.length];
     return { text: (mood ? mood + ' ' : '') + name, emoji };
   }
@@ -428,6 +452,6 @@
     return { total, saju, mbti, marry: marryTogether(a.saju, b.saju), ...couple(a.saju, b.saju, total, mbti) };
   }
 
-  const api = { calc, match, reading, nickname, NICK_MOOD, COUPLE, COUPLE_X, iljuIndex, periods, fortune, pack, unpack, PLACES, EL, ZHI_EL, W };
+  const api = { calc, match, reading, nickname, moodPool, NICK_MOOD, NICK_MBTI, NICK_EL, COUPLE, COUPLE_X, iljuIndex, periods, fortune, pack, unpack, PLACES, EL, ZHI_EL, W };
   if (typeof module === 'object') module.exports = api; else root.Saju = api;
 })(this);
