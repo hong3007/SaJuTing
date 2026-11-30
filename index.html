@@ -361,7 +361,7 @@ const bootTick = setInterval(() => document.body.classList.contains('ready') ? c
     <fieldset id="acct" hidden disabled>                              <!-- 카카오 로그인 뒤에만 (disabled면 필수 칸 검사도 안 함) -->
       <p class="hint">거의 다 왔어요! 추천에 보일 정보만 더 넣어 주세요.</p>
       <label>닉네임</label>
-      <input name="nickname" required maxlength="20" autocomplete="nickname">
+      <input name="nickname" required maxlength="10" autocomplete="nickname" placeholder="10자까지">
       <p class="hint" id="nickhint" hidden></p>
       <div class="row">
         <div><label>나</label><select name="gender" required><option value="">고르기</option><option value="M">남자</option><option value="F">여자</option></select></div>
@@ -462,7 +462,8 @@ async function rpc(fn, body, token) {
 // keepalive: 카카오 로그인으로 페이지를 떠나는 순간에도 보냄 (집계에만 씀)
 // 관리자 탭을 한 번이라도 연 브라우저(개발자 본인)는 세지 않는다 (2026-11-29 사용자: "내가 들어가는 거 잡히고 있나")
 const DEV = 'sajuting.dev', isDev = () => { try { return localStorage.getItem(DEV) === '1'; } catch { return false; } };
-const hit = k => isDev() ? null : fetch(SB + 'hit', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ k }), keepalive: true }).catch(() => {});
+// 시험 페이지(test.html 등)는 통계를 절대 안 셈 (2026-11-30 사용자: "테스트페이지가 통계에 영향을 준다면 절대 하지마")
+const hit = k => isDev() || /test/i.test(location.pathname) ? null : fetch(SB + 'hit', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ k }), keepalive: true }).catch(() => {});
 // 같은 브라우저에서 하루 한 번만 센다 (새로고침·다시 누르기로 숫자가 부풀지 않게). 저장소를 못 쓰면 그냥 센다
 function once(k) {
   try {
@@ -499,7 +500,7 @@ const reasonsHtml = rs => '<ul>' + rs.map(r =>
   `<li><span class="pts ${r.pts >= 0 ? 'plus' : 'minus'}">${r.pts > 0 ? '+' : ''}${r.pts}</span><span>${esc(r.text)}</span></li>`).join('') + '</ul>';
 
 function item(c) {
-  const m = c.m;
+  const m = c.m, rd = Saju.reading(c.saju);
   const badge = c.matched ? '' : c.likes_me ? '<span class="badge on">나에게 연락하기를 눌렀어요</span>'
     : c.liked_by_me ? `<span class="badge">연락하기 보냄<button class="x" data-act="unlike" data-i="${c.i}" aria-label="연락하기 취소" title="연락하기 취소">✕</button></span>` : '';
   const share = `<button data-act="share" data-i="${c.i}">궁합 공유하기</button>`;
@@ -532,11 +533,12 @@ function item(c) {
     <summary><span class="rank">${c.i + 1}</span>
       <span class="who"><b>${esc(c.nickname)}</b><small>${new Date().getFullYear() - c.birth_year}살${c.region ? ' · ' + esc(c.region) : ''} · ${esc(c.mbti || 'MBTI 모름')} · <span class="tg"></span></small>${badge}</span>
       <span class="score">${m.total}</span></summary>
-    <h3>상대는 ${Saju.nickname(c.saju).emoji} ${esc(Saju.nickname(c.saju).text)} <small class="muted">${esc(Saju.reading(c.saju).type)}</small></h3>
-    <p class="read">${esc(Saju.reading(c.saju).tmi)}</p>
-    <p class="read">${esc(Saju.reading(c.saju).me)}</p>
-    <h3>궁합 <small class="muted">사주 ${m.saju.score}점${m.mbti ? ` · MBTI ${m.mbti.score}점` : ''}</small></h3>
+    <h3>상대는 ${Saju.nickname(c.saju).emoji} ${esc(Saju.nickname(c.saju).text)} <small class="muted">${esc(rd.type)}</small></h3>
+    <p class="read">${esc(rd.tmi)}</p>
+    <p class="read">${esc(rd.me)}</p>
+    <h3>궁합 · ${esc(m.nick)} <small class="muted">사주 ${m.saju.score}점${m.mbti ? ` · MBTI ${m.mbti.score}점` : ''}</small></h3>
     ${reasonsHtml([...m.saju.reasons, ...(m.mbti ? m.mbti.reasons : [])])}
+    <h3>💍 ${c.matched ? esc(c.nickname) + '님과' : '상대가'} 결혼하면?</h3><ul class="plain">${(c.matched ? m.marry : rd.marry).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     ${pillarsHtml(c.saju)}
     ${action}</details>`;
 }
@@ -735,17 +737,26 @@ function show(justJoined) {
       <small class="muted">${me ? esc(me.nickname) + '님의' : '내'} 연애 사주 · 오늘 <span class="stars">${star(v.fs[2].stars)}</span> · <span class="tg"></span></small></summary>
     <button type="button" class="ghost" id="myshare">내 연애 사주 공유하기 💌</button>${v.body}`;
   if (justJoined) mine.open = true;
-  myCard = { title: `${me ? me.nickname + '님은' : '나는'} ${v.nick.emoji} ${v.nick.text}`, description: `올해 연애운 ${star(v.fs[0].stars)} · ${v.rd.type}`,
-             button: '연애 사주 보러 가기', lines: [v.rd.tmi], url: friendUrl(saju, mbti, me?.nickname) };
+  // 카톡 카드 글은 잘리니까 짧고 자극적으로, 자세한 건 그림에 (2026-11-30 사용자: "글자 부분은 짤리는데 더 간단하지만 자극적인 공유")
+  myCard = myCardOf(v, saju, mbti, me?.nickname);
   if (me) return refresh();
 }
 const star = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+// 카톡 공유 카드 글은 엔진(saju.js SHARE_MY·SHARE_MATCH)의 조건표에서 맞는 것 중 랜덤
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function myCardOf(v, saju, mbti, name) {
+  const y = v.fs[0].stars, t = v.fs[2].stars;
+  const [title, description] = pick(Saju.shareMy(saju, y, t, mbti, v.nick.text));
+  return { title, description, button: '연애 사주 보러 가기', lines: [v.rd.tmi, '💘 ' + v.rd.meet.at(-1)],
+           img: { label: `${name ? name + '님의 ' : ''}연애 사주`, emoji: v.nick.emoji, title: v.nick.text, sub: v.rd.type + (mbti ? ' · ' + mbti : ''),
+                  rows: [`올해 연애운 ${star(y)}`, `오늘 연애운 ${star(t)}`, '💘 ' + v.rd.meet.at(-1)] }, url: friendUrl(saju, mbti, name) };
+}
 // 연애 사주 풀이 본문. 내 것과 공유받은 친구 것(friend=true)이 같이 쓴다
 function sajuView(saju, mbti, friend) {
   const rd = Saju.reading(saju), lis = a => '<ul class="plain">' + a.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>';
   const per = Saju.periods();
   const fs = ['year', 'month', 'day'].map(k => Saju.fortune(saju, per[k], k));
-  const nick = Saju.nickname(saju, fs[0].stars);
+  const nick = Saju.nickname(saju, fs[0].stars, mbti);
   const body = `${fs.map(f => `<h3>${esc(f.title)} 연애운 <span class="stars">${star(f.stars)}</span></h3>${lis(f.lines)}`).join('')}
     <h3>${friend ? '어떤' : '나는 어떤'} 사람? <small class="muted">${esc(rd.type)}</small></h3><p class="read">${esc(rd.me)}</p><p class="read">${esc(rd.tmi)}</p>
     <h3>연애 스타일</h3>${lis(rd.style)}
@@ -778,15 +789,19 @@ const friendUrl = (saju, mbti, name) => BASE + '?f=' + Saju.pack(saju).flat().ma
 let myCard, peek = null, trying = false;                              // peek: 가입 전 미리보기 { s, saju, mbti }, trying: [지금 해 보기]를 누름
 $('#mine').addEventListener('click', e => { if (e.target.id === 'myshare') share(myCard, '내 연애 사주를 복사했어요. 카카오톡 대화창에 붙여 넣으세요'); });
 
-const matchCard = c => {
+const matchCard = (c, myName = me.nickname) => {
   const why = [...c.m.saju.reasons, ...(c.m.mbti ? c.m.mbti.reasons : [])].filter(r => r.pts > 0).map(r => r.text);
-  return { title: `${me.nickname} × ${c.nickname} 궁합 ${c.m.total}점 💘`, description: why.slice(0, 2).join(' · ') || '사주 × MBTI 궁합 소개팅',
-           button: '나도 궁합 보기', lines: [`사주 ${c.m.saju.score}점${c.m.mbti ? ` · MBTI ${c.m.mbti.score}점` : ''}`, ...why.slice(0, 3).map(t => '· ' + t)] };
+  const [title, description] = pick(Saju.shareMatch(c.m));
+  return { title, description,
+           img: { label: '사주 × MBTI 궁합', emoji: '💘', title: [myName, c.nickname], nick: c.m.nick,
+                  sub: `궁합 ${c.m.total}점 · 사주 ${c.m.saju.score}점${c.m.mbti ? ` · MBTI ${c.m.mbti.score}점` : ''}`,
+                  rows: why.slice(0, 3) },
+           button: '나도 궁합 보기', lines: [`"${c.m.nick}"`, `사주 ${c.m.saju.score}점${c.m.mbti ? ` · MBTI ${c.m.mbti.score}점` : ''}`, ...why.slice(0, 3).map(t => '· ' + t)] };
 };
 // 카톡 카드 → 폰 공유 창 → 복사 순서로 시도
-function share(card, copied) {
+async function share(card, copied) {
   hit('share');
-  if (kakaoShare(card)) return;
+  if (await kakaoShare(card)) return;
   const text = ['SaJuTing ' + card.title, ...card.lines, card.url || BASE].join('\n');
   if (navigator.share) return navigator.share({ text }).catch(() => {});
   return copy(text, copied);
@@ -794,15 +809,56 @@ function share(card, copied) {
 // 카카오톡 공유 (카드 모양). JavaScript 키는 공개용 — 카카오 개발자 사이트에 등록한 도메인에서만 동작한다.
 // SDK를 못 불러왔거나 실패하면 false → 폰 공유 창 / 복사로 넘어간다
 const KAKAO_KEY = '8e5c01627a36f8dc6ccfb413d1e9d25f';
-function kakaoShare(card) {
+// 공유 그림 카드 (2026-11-30 사용자: "카톡 공유 카드 전면 손볼 필요"): 공유를 누르면 폰에서 800×800 그림을 그려
+// 카카오 이미지 저장소(Kakao.Share.uploadImage, 카카오가 100일 보관, 우리 서버 안 씀)에 올리고 카드 그림으로 쓴다. 2.5초 안에 안 되면 앱 아이콘
+// img = { label, emoji, title, sub, rows: [] }
+async function drawCard(img) {
+  const W = 800, cv = document.createElement('canvas'), x = cv.getContext('2d'), all = [img.label, img.title, img.sub, ...img.rows].join('');
+  cv.width = cv.height = W;
+  await Promise.race([Promise.all(['Jua', 'Gowun Dodum'].map(n => document.fonts?.load(`40px "${n}"`, all))), new Promise(r => setTimeout(r, 800))]).catch(() => {});
+  const grad = (x0, y0, x1, y1, stops) => { const g = x.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); return g; };
+  x.fillStyle = grad(0, 0, 0, W, ['#ffe6f2', '#f6efff', '#eaf5ff']); x.fillRect(0, 0, W, W);
+  x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(40, 40, 720, 720, 48) : x.rect(40, 40, 720, 720); x.fill();
+  x.textAlign = 'center';
+  // 한 줄에 들어가게 글씨를 줄인다(최소 60%). 그래도 길면 끝을 …로 자름 → 자리가 고정돼 아래 글과 안 겹침
+  const say = (t, px, family, color, y) => {
+    for (let k = px; ; k -= 2) { x.font = `${k}px ${family}`; if (x.measureText(t).width <= 640 || k <= px * .6) break; }
+    while (t.length > 1 && x.measureText(t).width > 640) t = t.slice(0, -2) + '…';
+    x.fillStyle = color; x.fillText(t, W / 2, y);
+  };
+  const pink = grad(80, 0, 720, 0, ['#ff5fa2', '#a78bfa']), pair = Array.isArray(img.title);   // 궁합: 이름 / × / 이름은 작게, 커플 별명을 크게 (2026-11-30 사용자 요청)
+  say(img.label, 30, 'Jua, sans-serif', '#a08bb0', pair ? 100 : 120);
+  x.font = `${pair ? 70 : 120}px system-ui, sans-serif`; x.fillText(img.emoji, W / 2, pair ? 180 : 290);
+  if (pair) { say(img.title[0], 40, 'Jua, sans-serif', '#7a5a96', 250); say('×', 28, 'Jua, sans-serif', '#a08bb0', 292); say(img.title[1], 40, 'Jua, sans-serif', '#7a5a96', 340); say(img.nick, 62, 'Jua, sans-serif', pink, 428); }
+  else say(img.title, 62, 'Jua, sans-serif', pink, 400);
+  const top = pair ? 485 : 455, rows = img.rows.slice(0, pair ? 3 : 4);
+  say(img.sub, 30, '"Gowun Dodum", sans-serif', '#a08bb0', top);
+  x.fillStyle = '#f6dcea'; x.fillRect(120, top + 34, 560, 3);
+  rows.forEach((r, i) => say(r, 36, 'Jua, sans-serif', '#6b4c86', top + 94 + (pair ? (3 - rows.length) * 27 : 0) + i * 54));   // 궁합 이유가 적으면 가운데로
+  return cv;
+}
+const cardUrls = new Map();                                           // 같은 카드를 또 공유하면 다시 안 올림
+function cardImage(img) {
+  const key = JSON.stringify(img);
+  if (!cardUrls.has(key)) cardUrls.set(key, (async () => {
+    const blob = await new Promise(r => drawCard(img).then(cv => cv.toBlob(r, 'image/jpeg', .9)));
+    const res = await Kakao.Share.uploadImage({ file: [new File([blob], 'sajuting.jpg', { type: 'image/jpeg' })] });
+    return res.infos.original.url;
+  })().catch(e => { cardUrls.delete(key); throw e; }));
+  return cardUrls.get(key);
+}
+async function kakaoShare(card) {
   try {
     if (!window.Kakao) return false;
     if (!Kakao.isInitialized()) Kakao.init(KAKAO_KEY);
     const url = card.url || BASE, link = { mobileWebUrl: url, webUrl: url };
+    let pic = { imageUrl: new URL('icon-512.png?v=2', BASE).href, imageWidth: 512, imageHeight: 512 };
+    if (card.img) try {
+      pic = { imageUrl: await Promise.race([cardImage(card.img), new Promise((_, no) => setTimeout(() => no(new Error('2.5초 넘음')), 2500))]), imageWidth: 800, imageHeight: 800 };
+    } catch (e) { logErr('공유 그림 실패: ' + e.message); }
     Kakao.Share.sendDefault({
       objectType: 'feed',
-      content: { title: card.title, description: card.description,
-                 imageUrl: new URL('icon-512.png?v=2', BASE).href, imageWidth: 512, imageHeight: 512, link },
+      content: { title: card.title, description: card.description, ...pic, link },
       // 사주 공유: [공유된 사주 보기](친구 사주) + [연애 사주 보러 가기](첫 화면에서 내 것 해 보기). 카톡 카드 버튼은 최대 2개
       buttons: card.url ? [{ title: '공유된 사주 보기', link }, { title: card.button, link: { mobileWebUrl: BASE, webUrl: BASE } }]
                         : [{ title: card.button, link }],
