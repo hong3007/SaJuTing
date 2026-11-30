@@ -536,9 +536,9 @@ function item(c) {
     <h3>상대는 ${Saju.nickname(c.saju).emoji} ${esc(Saju.nickname(c.saju).text)} <small class="muted">${esc(rd.type)}</small></h3>
     <p class="read">${esc(rd.tmi)}</p>
     <p class="read">${esc(rd.me)}</p>
-    <h3>💍 ${c.matched ? esc(c.nickname) + '님과' : '상대가'} 결혼하면?</h3><ul class="plain">${(c.matched ? m.marry : rd.marry).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    <h3>궁합 <small class="muted">사주 ${m.saju.score}점${m.mbti ? ` · MBTI ${m.mbti.score}점` : ''}</small></h3>
+    <h3>궁합 · ${esc(m.nick)} <small class="muted">사주 ${m.saju.score}점${m.mbti ? ` · MBTI ${m.mbti.score}점` : ''}</small></h3>
     ${reasonsHtml([...m.saju.reasons, ...(m.mbti ? m.mbti.reasons : [])])}
+    <h3>💍 ${c.matched ? esc(c.nickname) + '님과' : '상대가'} 결혼하면?</h3><ul class="plain">${(c.matched ? m.marry : rd.marry).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     ${pillarsHtml(c.saju)}
     ${action}</details>`;
 }
@@ -738,20 +738,81 @@ function show(justJoined) {
     <button type="button" class="ghost" id="myshare">내 연애 사주 공유하기 💌</button>${v.body}`;
   if (justJoined) mine.open = true;
   // 카톡 카드 글은 잘리니까 짧고 자극적으로, 자세한 건 그림에 (2026-11-30 사용자: "글자 부분은 짤리는데 더 간단하지만 자극적인 공유")
-  const ys = v.fs[0].stars, hook = ys >= 4 ? `🔥 올해 연애운 ${star(ys)} 터짐` : ys <= 2 ? `😇 올해 연애운 ${star(ys)} 실화냐` : `🔮 올해 연애운 ${star(ys)} 나옴`;
-  myCard = { title: hook, description: '너는 몇 개? 생일만 넣으면 1초 컷 👀',
-             button: '연애 사주 보러 가기', lines: [v.rd.tmi, '💍 ' + v.rd.marry[0].split('. ')[0]],
-             img: { label: `${me ? me.nickname + '님의 ' : ''}연애 사주`, emoji: v.nick.emoji, title: v.nick.text, sub: v.rd.type + (mbti ? ' · ' + mbti : ''),
-                    rows: [`올해 연애운 ${star(v.fs[0].stars)}`, `오늘 연애운 ${star(v.fs[2].stars)}`, '💍 ' + v.rd.marry[0].split('. ')[0]] }, url: friendUrl(saju, mbti, me?.nickname) };
+  myCard = myCardOf(v, saju, mbti, me?.nickname);
   if (me) return refresh();
 }
 const star = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+// ── 카톡 공유 카드 글: [조건 설명, 조건, 제목, 설명]. 맞는 것 중에서 공유할 때마다 랜덤 (2026-11-30 "조합이 다양했으면", 놀림 센 것도 OK)
+//    {Y} 올해 별, {T} 오늘 별, {M} MBTI, {N} 궁합 점수. 시험 페이지(test-gallery.js)가 이 표를 그대로 다 보여 줌
+const MY_HOOKS = [
+  ['올해 4~5 · 오늘 1~2', (y, t) => y >= 4 && t <= 2, '올해 ★{Y}인데 오늘 ★{T} ㅋㅋ', '큰 거 오기 전 숨 고르는 중임 😇'],
+  ['올해 4~5 · 오늘 1~2', (y, t) => y >= 4 && t <= 2, '🫠 올해는 터지는데 오늘은 잠수', '큰 판 앞두고 숨 고르는 중. 너 오늘 별 몇 개임?'],
+  ['올해 1~2 · 오늘 4~5', (y, t) => y <= 2 && t >= 4, '올해 ★{Y}인데 오늘 ★{T} 뭐임 ⚡', '1년치 운 오늘 몰아 씀. 너도 숨은 날 있나 봐'],
+  ['올해 1~2 · 오늘 4~5', (y, t) => y <= 2 && t >= 4, '🎬 연애운 반전 엔딩 뜸', '올해 ★{Y}, 오늘 ★{T}. 너 시나리오는 뭐임?'],
+  ['올해 3 · 오늘 5', (y, t) => y === 3 && t === 5, '⚡ ★3 인생에 오늘만 ★5', '오늘만 사는 사람 됨. 너도 오늘 별 봐 봐'],
+  ['올해 5', y => y === 5, '🔥 올해 연애운 ★5 터짐', '너는 몇 개? 생일만 넣으면 1초 컷 👀'],
+  ['올해 5', y => y === 5, '🔥 연애운 폼 미쳤음 ★5', '나만 터지면 섭하니까 너도 1초 컷 ㄱㄱ'],
+  ['올해 5', y => y === 5, '🏆 올해 연애운 만렙 찍음 ㅋㅋ', '부러우면 지는 거임. 생일만 넣어 봐'],
+  ['올해 5', y => y === 5, '📵 오늘 연락 오면 운 탓임', '올해 연애운 ★5 찍음. 너도 확인 ㄱ'],
+  ['올해 5 · MBTI 있음', (y, t, m) => y === 5 && m, '🔥 {M}인데 연애운 ★5 터짐', '이 조합 흔하지 않음. 너는 뭐 나옴?'],
+  ['올해 4', y => y === 4, '💧 올해 연애운 ★4 물 올랐음', '한 개 모자란 게 킥임. 너는 몇 개?'],
+  ['올해 4', y => y === 4, '🚀 연애운 ★4 상승세 탑승', '내릴 생각 없음. 너도 같이 타자'],
+  ['올해 4', y => y === 4, '👀 연애운 ★4 썸 냄새 맡음', '슬슬 시동 거는 중. 너는 몇 개 나옴?'],
+  ['올해 4 · MBTI 있음', (y, t, m) => y === 4 && m, '💧 {M} 연애운 ★4 물 오름', '너 MBTI는 몇 개 나옴? 비교 ㄱㄱ'],
+  ['올해 3', y => y === 3, '⚖️ 올해 연애운 ★3 밸런스 장인', '안 터져도 안 망함. 이게 진짜 안정감임'],
+  ['올해 3', y => y === 3, '🔮 올해 연애운 ★3 국룰 노선', '평타가 제일 무서운 법임. 너는 몇 개?'],
+  ['올해 3', y => y === 3, '🙂 연애운 ★3 내 하기 나름', '노력형 연애운 인증함. 너도 까 봐'],
+  ['올해 3 · MBTI 있음', (y, t, m) => y === 3 && m, '🔮 {M} 연애운 ★3 평타', 'MBTI랑 사주가 합의 본 듯. 너는?'],
+  ['올해 1~2', y => y <= 2, '😇 올해 연애운 ★{Y} 실화냐', '웃프면 공유각. 너도 같이 웃어 줘'],
+  ['올해 1~2', y => y <= 2, '🔋 연애운 절전 모드 진입', '나만 이럴 리 없음. 너도 확인해 봐'],
+  ['올해 1~2', y => y <= 2, '🔋 연애운 로딩 중… ★{Y}', '다 차면 무서움 주의. 너는 몇 % 임?'],
+  ['올해 1~2', y => y <= 2, '🫥 연애운 ★{Y} 잠수 탐', '찾지 마세요. 너는 몇 개임?'],
+  ['올해 1~2', y => y <= 2, '🍵 올해는 숨 고르기 하는 해', '쉬어 가는 것도 운임. 너는 달리는 중?'],
+  ['올해 1~2 · MBTI 있음', (y, t, m) => y <= 2 && m, '😇 {M} 연애운 ★{Y} 실화냐', 'MBTI 탓인지 사주 탓인지 판독 좀'],
+  ['MBTI 모름', (y, t, m) => !m, '🔮 MBTI는 몰라도 연애운 ★{Y}', '생일 하나로 1초 컷. 이게 사주 클라스임'],
+];
+const MATCH_HOOKS = [
+  ['90점 이상', (m, s) => s >= 90, '😳 궁합 {N}점 이거 반칙 아님?', '점수 보고 우리도 놀람… 너도 재 봐 👀'],
+  ['90점 이상', (m, s) => s >= 90, '🏆 {N}점 궁합 만렙 찍음', '더 올라갈 데가 없어서 심심할 지경'],
+  ['80~89점', (m, s) => s >= 80 && s < 90, '💘 우리 궁합 {N}점 찰떡 인정', '너도 찰떡 상대 찾아 봐 👀'],
+  ['80~89점', (m, s) => s >= 80 && s < 90, '🤝 {N}점 팀플 하면 A+ 각', '서로 끌어올려 주는 조합이래'],
+  ['80~89점', (m, s) => s >= 80 && s < 90, '🔥 {N}점 이 정도면 공식 커플', '부러우면 너도 해 봐 👀'],
+  ['70~79점', (m, s) => s >= 70 && s < 80, '😎 우리 궁합 {N}점 꽤 괜찮은데?', '찰떡까진 아니고 꿀떡 정도? 너도 재 봐 👀'],
+  ['70~79점', (m, s) => s >= 70 && s < 80, '🍯 {N}점 꿀떡 궁합', '쫀득함은 이제부터 만들면 됨'],
+  ['70~79점', (m, s) => s >= 70 && s < 80, '📈 {N}점 상승세 커플', '아직 오르는 중, 고점 아님 주의'],
+  ['60~69점 (점수 안 씀)', (m, s) => s >= 60 && s < 70, '🌱 우리 궁합 새싹 단계', '물 주면 큼, 물 잘 주는 중'],
+  ['60~69점 (점수 안 씀)', (m, s) => s >= 60 && s < 70, '🧪 우리 궁합 실험 중', '결과는 우리가 만들 거임'],
+  ['60~69점 (점수 안 씀)', (m, s) => s >= 60 && s < 70, '🧸 우리 궁합 귀여운 편', '점수보다 케미로 승부함'],
+  ['60점 밑 (점수 안 씀)', (m, s) => s < 60, '🎢 반전 궁합 탑승 중', '사주는 말렸는데 우리는 안 들음'],
+  ['60점 밑 (점수 안 씀)', (m, s) => s < 60, '🤷 사주가 뭐라든 우리 맘', '점수는 비밀, 노력파 둘이 만남 💪'],
+  ['60점 밑 (점수 안 씀)', (m, s) => s < 60, '🚨 사주가 뜯어말린 커플', '근데 이미 매칭됨 ㅋㅋ 너도 해 봐 👀'],
+  ['60점 밑 (점수 안 씀)', (m, s) => s < 60, '📡 우리 주파수 맞추는 중', '가끔 신호 끊기는데 그게 또 매력'],
+  ['언제나 · 커플 별명', () => true, '💞 우리 별명 "{K}"', '사주가 지어 준 커플 별명임. 너도 받아 봐 👀'],
+  ['천간합 (첫눈에 끌림)', m => m.gan === 'hap', '💘 첫눈에 반함 공식 인정', '끌린 게 기분 탓이 아니었음, 사주가 증명함'],
+  ['같은 오행 (성향 비슷)', m => m.gan === 'same', '👯 우리 거의 도플갱어', '취향 겹침 주의, 메뉴 고를 때 싸울 일 없음'],
+  ['상극 (주도권 다툼)', m => m.gan === 'geuk', '🎮 1P 2P 자리싸움 중', '누가 리더 할지 가위바위보 예정'],
+  ['서로 없는 기운 채움', m => m.fill, '🧩 서로 빈칸 채우는 사이', '나 없는 거 쟤가 있음, 퍼즐 완성각'],
+  ['배우자 자리 원진 (오해)', m => m.zhi === 'wonjin', '🤔 좋은데 오해는 좀 함', '카톡 말투로 서운해할 확률 있음 ㅋㅋ'],
+  ['배우자 자리 충 · 70점 밑', (m, s) => m.zhi === 'chung' && s < 70, '🎢 롤러코스터 궁합 탑승 완료', '안전바 내렸음, 근데 재밌긴 함'],
+  ['MBTI 천생연분 · 80점 이상', (m, s) => m.mbti?.score === 95 && s >= 80, '🧩 MBTI까지 정답지', '사주도 MBTI도 같은 답 냄, 이건 못 참지'],
+  ['MBTI 천생연분 · 70점 밑', (m, s) => m.mbti?.score === 95 && s < 70, '🤝 MBTI가 멱살 잡고 끌고 옴', '사주는 고민했는데 MBTI가 밀어붙임'],
+  ['감성 NF와 현실 S', m => m.mbti?.score === 30, '🌙 감성파 vs 현실파 만남', '한 명은 우주 얘기, 한 명은 저녁 메뉴 얘기'],
+];
+const fillHook = (h, map) => h.slice(2).map(t => t.replace(/\{([YTMNK])\}/g, (_, k) => map[k]));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function myCardOf(v, saju, mbti, name) {
+  const y = v.fs[0].stars, t = v.fs[2].stars;
+  const [title, description] = fillHook(pick(MY_HOOKS.filter(h => h[1](y, t, mbti))), { Y: y, T: t, M: mbti });
+  return { title, description, button: '연애 사주 보러 가기', lines: [v.rd.tmi, '💘 ' + v.rd.meet.at(-1)],
+           img: { label: `${name ? name + '님의 ' : ''}연애 사주`, emoji: v.nick.emoji, title: v.nick.text, sub: v.rd.type + (mbti ? ' · ' + mbti : ''),
+                  rows: [`올해 연애운 ${star(y)}`, `오늘 연애운 ${star(t)}`, '💘 ' + v.rd.meet.at(-1)] }, url: friendUrl(saju, mbti, name) };
+}
 // 연애 사주 풀이 본문. 내 것과 공유받은 친구 것(friend=true)이 같이 쓴다
 function sajuView(saju, mbti, friend) {
   const rd = Saju.reading(saju), lis = a => '<ul class="plain">' + a.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>';
   const per = Saju.periods();
   const fs = ['year', 'month', 'day'].map(k => Saju.fortune(saju, per[k], k));
-  const nick = Saju.nickname(saju, fs[0].stars);
+  const nick = Saju.nickname(saju, fs[0].stars, mbti);
   const body = `${fs.map(f => `<h3>${esc(f.title)} 연애운 <span class="stars">${star(f.stars)}</span></h3>${lis(f.lines)}`).join('')}
     <h3>${friend ? '어떤' : '나는 어떤'} 사람? <small class="muted">${esc(rd.type)}</small></h3><p class="read">${esc(rd.me)}</p><p class="read">${esc(rd.tmi)}</p>
     <h3>연애 스타일</h3>${lis(rd.style)}
@@ -784,13 +845,14 @@ const friendUrl = (saju, mbti, name) => BASE + '?f=' + Saju.pack(saju).flat().ma
 let myCard, peek = null, trying = false;                              // peek: 가입 전 미리보기 { s, saju, mbti }, trying: [지금 해 보기]를 누름
 $('#mine').addEventListener('click', e => { if (e.target.id === 'myshare') share(myCard, '내 연애 사주를 복사했어요. 카카오톡 대화창에 붙여 넣으세요'); });
 
-const matchCard = c => {
+const matchCard = (c, myName = me.nickname) => {
   const why = [...c.m.saju.reasons, ...(c.m.mbti ? c.m.mbti.reasons : [])].filter(r => r.pts > 0).map(r => r.text);
-  return { title: c.m.total >= 80 ? `💘 우리 궁합 ${c.m.total}점 찰떡 인정` : `💘 우리 궁합 ${c.m.total}점 실화?`, description: '너도 찰떡 상대 찾아 봐 👀',   // 짧고 자극적으로, 자세한 건 그림에
-           img: { label: '사주 × MBTI 궁합', emoji: '💘', title: [me.nickname, c.nickname],
+  const s = c.m.total, [title, description] = fillHook(pick(MATCH_HOOKS.filter(h => h[1](c.m, s))), { N: s, K: c.m.nick });
+  return { title, description,
+           img: { label: '사주 × MBTI 궁합', emoji: '💘', title: [myName, c.nickname], nick: c.m.nick,
                   sub: `궁합 ${c.m.total}점 · 사주 ${c.m.saju.score}점${c.m.mbti ? ` · MBTI ${c.m.mbti.score}점` : ''}`,
-                  rows: [...why.slice(0, 2), '💍 ' + c.m.marry[0].split(' → ')[1].split('. ')[0]] },
-           button: '나도 궁합 보기', lines: ['💍 ' + c.m.marry[0], `사주 ${c.m.saju.score}점${c.m.mbti ? ` · MBTI ${c.m.mbti.score}점` : ''}`, ...why.slice(0, 3).map(t => '· ' + t)] };
+                  rows: why.slice(0, 3) },
+           button: '나도 궁합 보기', lines: [`"${c.m.nick}"`, `사주 ${c.m.saju.score}점${c.m.mbti ? ` · MBTI ${c.m.mbti.score}점` : ''}`, ...why.slice(0, 3).map(t => '· ' + t)] };
 };
 // 카톡 카드 → 폰 공유 창 → 복사 순서로 시도
 async function share(card, copied) {
@@ -820,15 +882,15 @@ async function drawCard(img) {
     while (t.length > 1 && x.measureText(t).width > 640) t = t.slice(0, -2) + '…';
     x.fillStyle = color; x.fillText(t, W / 2, y);
   };
-  const pink = grad(80, 0, 720, 0, ['#ff5fa2', '#a78bfa']), pair = Array.isArray(img.title);   // 궁합: 이름 / × / 이름 세 줄 (2026-11-30 사용자 요청)
+  const pink = grad(80, 0, 720, 0, ['#ff5fa2', '#a78bfa']), pair = Array.isArray(img.title);   // 궁합: 이름 / × / 이름은 작게, 커플 별명을 크게 (2026-11-30 사용자 요청)
   say(img.label, 30, 'Jua, sans-serif', '#a08bb0', pair ? 100 : 120);
-  x.font = `${pair ? 80 : 120}px system-ui, sans-serif`; x.fillText(img.emoji, W / 2, pair ? 190 : 290);
-  if (pair) { say(img.title[0], 60, 'Jua, sans-serif', pink, 285); say('×', 40, 'Jua, sans-serif', '#a08bb0', 345); say(img.title[1], 60, 'Jua, sans-serif', pink, 420); }
+  x.font = `${pair ? 70 : 120}px system-ui, sans-serif`; x.fillText(img.emoji, W / 2, pair ? 180 : 290);
+  if (pair) { say(img.title[0], 40, 'Jua, sans-serif', '#7a5a96', 250); say('×', 28, 'Jua, sans-serif', '#a08bb0', 292); say(img.title[1], 40, 'Jua, sans-serif', '#7a5a96', 340); say(img.nick, 62, 'Jua, sans-serif', pink, 428); }
   else say(img.title, 62, 'Jua, sans-serif', pink, 400);
-  const top = pair ? 478 : 455;
+  const top = pair ? 485 : 455, rows = img.rows.slice(0, pair ? 3 : 4);
   say(img.sub, 30, '"Gowun Dodum", sans-serif', '#a08bb0', top);
   x.fillStyle = '#f6dcea'; x.fillRect(120, top + 34, 560, 3);
-  img.rows.slice(0, 4).forEach((r, i) => say(r, 36, 'Jua, sans-serif', '#6b4c86', top + 94 + i * 54));
+  rows.forEach((r, i) => say(r, 36, 'Jua, sans-serif', '#6b4c86', top + 94 + (pair ? (3 - rows.length) * 27 : 0) + i * 54));   // 궁합 이유가 적으면 가운데로
   return cv;
 }
 const cardUrls = new Map();                                           // 같은 카드를 또 공유하면 다시 안 올림

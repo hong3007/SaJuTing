@@ -254,11 +254,75 @@
   const ganName = g => `${GAN_KO[g]}${EL[g >> 1]}(${GAN_IMG[g]})`;
 
   // 별명 (MZ 말투): 타고난 일주 60가지로 정하고, 올해 연애운 별점에 따라 앞말이 바뀐다
-  const NICK_MOOD = ['', '충전 중인', '숨 고르는', '', '물 오른', '폼 미친'];  // 별점 1~5
-  /** 별명. yearStars = 올해 연애운 별점(없으면 앞말 없음) */
-  function nickname(r, yearStars) {
-    const [name, emoji] = ILJU[iljuIndex(r.pillars[2].g, r.pillars[2].z)], mood = NICK_MOOD[yearStars] || '';
+  // 앞말: 별점 → [E 쪽, I 쪽], MBTI 모르면 둘 다에서. 사람마다 사주 글자로 하나를 고정해서 고름 (2026-11-30 "조합이 다양했으면", 놀림 센 것도 OK)
+  const NICK_MOOD = {
+    5: [['폼 미친', '노 젓는 중인', '물 들어온', '인싸력 터진', '플러팅 만렙인', '불타오르는', '광 나는', '각성한'],
+        ['폼 미친', '숨어도 들키는', '몰래 떡상한', '방에서도 빛나는', '조용히 대박 난', '숨겨 둔 매력 터진', '흐름 탄']],
+    4: [['물 오른', '썸 냄새 맡은', '슬슬 시동 거는', '기세 좋은', '감 잡은', '쑥쑥 크는', '봄 터진'],
+        ['물 오른', '은근 설레는', '혼자 기대 중인', '티 안 나게 신난', '살짝 두근대는', '몰래 웃는', '새순 돋은']],
+    3: [['', '평타 치는', '간 보는 중인', '무난무난한', '밸런스 맞춘'],
+        ['', '평타 치는', '눈치 보는 중인', '관망 중인', '잔잔한']],
+    2: [['숨 고르는', '친구랑만 바쁜', '썸만 타는', '잠깐 쉬어 가는', '일단 놀고 보는', '불씨 찾는'],
+        ['숨 고르는', '버퍼링 걸린', '로딩 중인', '답장 3일 걸리는', '읽고 고민하는', '촉촉함 구하는']],
+    1: [['충전 중인', '연애 빼고 다 하는', '친구가 1순위인', '라이터 빌리는', '겨울잠 자는', '연애 휴업 중인'],
+        ['충전 중인', '방구석 충전 중인', '전원 절약 모드인', '동면 중인', '잠수 탄', '이불 밖은 위험한']],
+  };
+  const seed = r => r.pillars.reduce((h, p) => (h * 31 + p.g * 12 + p.z) % 1000003, 7);
+  /** 별명. yearStars = 올해 연애운 별점(없으면 앞말 없음), mbti = 앞말을 E/I 쪽에서 고름 */
+  function nickname(r, yearStars, mbti) {
+    const [name, emoji] = ILJU[iljuIndex(r.pillars[2].g, r.pillars[2].z)], m = NICK_MOOD[yearStars];
+    const pool = !m ? [''] : /^[EI]/.test(mbti || '') ? m[mbti[0] === 'E' ? 0 : 1] : [...new Set(m.flat())];
+    const mood = pool[seed(r) % pool.length];
     return { text: (mood ? mood + ' ' : '') + name, emoji };
+  }
+
+  // 커플 별명: 일간 관계 × 배우자 자리(일지) 관계 25칸. 점수·MBTI 특별 조합(COUPLE_X)이 맞으면 그쪽이 먼저. 둘 중 누가 봐도 같은 별명
+  const COUPLE = {
+    hap: { hap: ['전생에 나라 구한 듀오', '운명 풀패키지 커플', '자석 두 개 붙어 버림', '하늘이 정한 짝꿍'],
+      samHap: ['눈 맞고 말도 통함', '텐션 맞춤 완료 커플', '첫눈에 반했는데 대화도 됨', '설렘이랑 편함 다 잡음'],
+      chung: ['첫눈에 반하고 첫판에 싸움', '끌리는데 자꾸 부딪힘', '밀당 장인 콤비', '좋아서 싸우는 사이'],
+      wonjin: ['좋아하는데 왜 서운함?', '눈치게임 중인 커플', '첫눈엔 반했는데 답장은 오해', '설레다 삐지다 반복'],
+      same: ['거울 보고 반한 커플', '취향 복붙 첫눈 커플', '닮아서 끌린 사이'],
+      none: ['일단 끌리고 봄', '썸 시작 버튼 눌림', '첫눈에 꽂힌 사이', '심쿵 먼저 온 커플'] },
+    saeng: { hap: ['인간 보조배터리 커플', '상부상조 끝판왕', '서로 살리는 찰떡 듀오', '서로 비타민 커플'],
+      samHap: ['둘이 있으면 레벨업', '팀플 에이스 듀오', '쿵짝 잘 맞는 서포터즈', '같이 크는 성장 커플'],
+      chung: ['티격태격 성장 듀오', '살려 주는데 잔소리 동반', '싸우면서 크는 사이', '잔소리도 사랑임'],
+      wonjin: ['챙겨 주는데 말투가 문제', '츤데레 상부상조', '다정한데 서운한 사이', '고맙다는 말 아끼는 커플'],
+      same: ['생활 패턴 복붙 커플', '서로 충전해 주는 쌍둥이', '같은 리듬 서포터즈'],
+      none: ['서로 밥 챙겨 주는 사이', '은근 든든 콤비', '소소하게 서로 충전 중', '말없이 챙기는 사이'] },
+    same: { hap: ['도플갱어 찰떡', '쌍둥이 텐션 커플', '나랑 똑같은 애 찾음', '복붙인데 설렘'],
+      samHap: ['말 안 해도 아는 사이', '같은 밈에 같이 웃음', '취향 공유 무한루프', '눈빛 텔레파시 커플'],
+      chung: ['고집 대 고집', '똑같아서 안 짐', '닮아서 부딪힘 듀오', '거울 보고 싸우는 커플'],
+      wonjin: ['같은 편인데 눈치싸움', '비슷한데 왜 삐짐?', '속마음 아는 척 커플', '닮은꼴 서운함 배틀'],
+      same: ['완전 복붙 커플', '데칼코마니 커플', '분신술 쓴 듯한 사이'],
+      none: ['친구 같은 커플', '편안함 만렙', '무난하게 잘 맞음', '잠옷 데이트 가능 커플'] },
+    geuk: { hap: ['앙숙인데 찰떡', '싸워도 결국 붙어 있음', '화해 장인 커플', '톰과 제리 아님 주의'],
+      samHap: ['말싸움도 대화임', '핑퐁 랠리 커플', '투닥투닥 꿀케미', '티키타카 국가대표'],
+      chung: ['매일이 결승전 커플', '실전 스파링 듀오', '불꽃 튀는 라이벌 커플', '오늘도 토론 배틀'],
+      wonjin: ['누가 먼저 사과함?', '서운함 배틀 진행 중', '은근한 자존심 대결', '먼저 연락하면 지는 사이'],
+      same: ['닮았는데 주도권 싸움', '같은 자리 노리는 커플', '왕좌는 하나뿐'],
+      none: ['리모컨 쟁탈 듀오', '주도권 쟁탈전 커플', '밀고 당기기 장인', '메뉴 결정권 쟁탈전'] },
+  };
+  // [조건 설명, 조건(총점, MBTI 점수), 별명들] — 위에서부터 먼저 맞는 것. MBTI 점수: 95 궁합표 천생연분, 80 둘 다 N, 65 둘 다 S, 30 감성 NF와 현실 S
+  // 총점 = 사주×0.6 + MBTI×0.4, 사주 최고 95점이라 둘 다 N은 89점·둘 다 S는 83점·NF와 S는 69점이 최고 → 기준을 그 안에서 잡음
+  const COUPLE_X = [
+    ['90점+ · MBTI 천생연분', (t, ms) => t >= 90 && ms === 95, ['우주가 밀어주는 커플', '사주도 MBTI도 합격', '빈틈 없는 공식 커플']],
+    ['85점+ · 둘 다 N', (t, ms) => t >= 85 && ms === 80, ['새벽 3시 토론 커플', '망상 공유 찰떡 듀오', '상상 연애 만렙 커플']],
+    ['80점+ · 둘 다 S', (t, ms) => t >= 80 && ms === 65, ['맛집 리스트 공유 커플', '계획표 싱크로 커플', '현실 찰떡 생활 콤비']],
+    ['65점+ · 감성 NF와 현실 S', (t, ms) => t >= 65 && ms === 30, ['꿈꾸는 애 지키는 애', '감성 담당 현실 담당', '구름이랑 땅 찰떡 콤비']],
+    ['60점 밑 · MBTI 천생연분', (t, ms) => t < 60 && ms === 95, ['MBTI 혼자 멱살 캐리', '하늘은 반대 MBTI는 찬성', '사주 몰래 연애 중']],
+    ['60~79점 · MBTI 천생연분', (t, ms) => t < 80 && ms === 95, ['서류 합격 면접 대기', '사주는 고민 중 MBTI는 찬성', 'MBTI가 하드캐리 중']],
+    ['60점 밑 · 감성 NF와 현실 S', (t, ms) => t < 60 && ms === 30, ['서로 외계인 커플 👽', '다른 행성 교환학생', '번역기 필수 커플']],
+    ['60점 밑 · 둘 다 N', (t, ms) => t < 60 && ms === 80, ['평행세계에선 100점', '망상으로 극복 커플', '점수는 상상으로 채움']],
+    ['60점 밑 · 둘 다 S', (t, ms) => t < 60 && ms === 65, ['점수 안 믿는 현실파', '직접 해 봐야 아는 커플', '숫자보다 실전파']],
+  ];
+  function couple(A, B, total, mbti) {
+    const ga = A.pillars[2].g, gb = B.pillars[2].g, ea = ga >> 1, eb = gb >> 1, za = A.pillars[2].z, zb = B.pillars[2].z;
+    const gan = (ga - gb + 10) % 10 === 5 ? 'hap' : (ea + 1) % 5 === eb || (eb + 1) % 5 === ea ? 'saeng' : ea === eb ? 'same' : 'geuk';
+    const zhi = za === zb ? 'same' : zhiRel(za, zb) || 'none';
+    const fill = [[A, B], [B, A]].some(([P, Q]) => P.count.some((n, e) => !n && Q.count[e] >= 2));     // 서로 없는 기운 채워 줌
+    const pool = COUPLE_X.find(([, ok]) => ok(total, mbti?.score))?.[2] || COUPLE[gan][zhi];
+    return { gan, zhi, fill, nick: pool[(seed(A) + seed(B)) % pool.length] };
   }
 
   /** 연애 사주 풀이. r = calc() 또는 unpack() 결과 */
@@ -361,9 +425,9 @@
   function match(a, b) {
     const saju = sajuScore(a.saju, b.saju), mbti = mbtiScore(a.mbti, b.mbti);
     const total = Math.round(mbti ? saju.score * W.sajuWeight + mbti.score * (1 - W.sajuWeight) : saju.score);
-    return { total, saju, mbti, marry: marryTogether(a.saju, b.saju) };
+    return { total, saju, mbti, marry: marryTogether(a.saju, b.saju), ...couple(a.saju, b.saju, total, mbti) };
   }
 
-  const api = { calc, match, reading, nickname, iljuIndex, periods, fortune, pack, unpack, PLACES, EL, ZHI_EL, W };
+  const api = { calc, match, reading, nickname, NICK_MOOD, COUPLE, COUPLE_X, iljuIndex, periods, fortune, pack, unpack, PLACES, EL, ZHI_EL, W };
   if (typeof module === 'object') module.exports = api; else root.Saju = api;
 })(this);
