@@ -1,5 +1,5 @@
 // 시험 페이지 전용 (test-all.html = index.html 끝에 이 파일을 붙인 것): 공유 카드 별명·문구 모든 조합을 한 화면에.
-// 앱 코드(drawCard, myCardOf, matchCard, MY_HOOKS, MATCH_HOOKS)를 그대로 쓴다. 주소에 test가 있어 통계는 안 셈. 서버에 쓰는 일 없음
+// 앱 코드(drawCard, myCardOf, matchCard)와 엔진 표(Saju.NICK_*, COUPLE*, SHARE_*)를 그대로 쓴다. 주소에 test가 있어 통계는 안 셈. 서버에 쓰는 일 없음
 (async () => {
   document.body.classList.add('ready');
   const css = document.createElement('style');
@@ -20,6 +20,9 @@
   const table = (head, rows) => `<table><tr>${head.map(h => `<th>${E(h)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
   const GAN = { hap: '천간합 (첫눈에 끌림)', saeng: '상생 (서로 살려 줌)', same: '같은 오행 (성향 비슷)', geuk: '상극 (주도권 다툼)' };
   const ZHI = { hap: '육합 (찰떡)', samHap: '삼합 (잘 통함)', chung: '충 (충돌)', wonjin: '원진 (오해)', same: '같은 글자', none: '관계 없음' };
+  const list = a => a.map(p => E(p || '(앞말 없음)')).join(' · ');
+  const rule = r => '<br><small class="muted">' + E(JSON.stringify(r)) + '</small>';
+  const THEME_N = ['비견', '겁재', '식신', '상관', '편재', '정재', '편관', '정관', '편인', '정인'];
 
   gal.innerHTML = `<h1>🧪 공유 카드 모든 조합</h1>
     <p class="hint">시험 페이지라 통계는 안 셉니다. 카톡 제목·설명은 조건이 맞는 것 중에서 공유할 때마다 랜덤, 별명은 사람(커플)마다 하나로 고정.</p>
@@ -29,17 +32,25 @@
     ${table(['글자', '별 4~5', '별 3', '별 1~2'], Object.entries(Saju.NICK_MBTI).map(([k, a]) => [k, ...a.map(b => b.map(E).join(' · '))]))}
     <h3>+ 오행 (별 4~5면 3개 이상 많은 오행, 별 1~2면 없는 오행)</h3>
     ${table(['오행', '많을 때 (별 4~5)', '없을 때 (별 1~2)'], ['목(나무)', '화(불)', '토(흙)', '금(쇠)', '수(물)'].map((n, e) => [n, Saju.NICK_EL.high[e].map(E).join(' · '), Saju.NICK_EL.low[e].map(E).join(' · ')]))}
-    <p class="hint">예: ENFP · 별 5 · 불 많음 → E 기본 + N·F·P 별 4~5 + 불 많을 때 문구를 다 모은 뒤, 사람마다 하나로 고정</p>
+    <h3>+ 올해 운의 종류 (십신 10가지, 사람마다 해마다 바뀜)</h3>
+    ${table(['올해 운', '별 4~5', '별 1~3'], Saju.NICK_THEME.map((a, i) => [E(THEME_N[i] + ' · ' + Saju.THEME_KO[i]), list(a[0]), list(a[1])]))}
+    <h3>+ MBTI 16유형 전용</h3>
+    ${table(['유형', '별 4~5', '별 3', '별 1~2'], Object.entries(Saju.NICK_TYPE).map(([k, a]) => [k, ...a.map(list)]))}
+    <h3>+ 태어난 계절 · 태어난 시각 모름</h3>
+    ${table(['', '별 4~5', '별 3', '별 1~2'], [...Object.entries(Saju.NICK_SEASON), ['시각 모름', Saju.NICK_NOTIME]].map(([k, a]) => [k + (k === '시각 모름' ? '' : '생'), ...a.map(list)]))}
+    <p class="hint">예: ENFP · 별 5 · 불 많음 · 여름생 · 올해 편재 → E 기본 + N·F·P 글자 + ENFP 전용 + 불 많을 때 + 여름 + 편재 별 4~5 문구를 다 모은 뒤, 사람마다 하나로 고정</p>
     <h2>2. 커플 별명 (일간 관계 × 배우자 자리 관계)</h2>
-    ${table(['', ...Object.values(ZHI)], Object.entries(GAN).map(([g, gl]) => [`<b>${E(gl)}</b>`, ...Object.keys(ZHI).map(z => Saju.COUPLE[g][z].map(E).join('<br>'))]))}
-    <h3>점수·MBTI 특별 조합 (맞으면 위 표보다 먼저)</h3>
+    ${table(['', ...Object.values(ZHI)], Object.entries(GAN).map(([g, gl]) => [`<b>${E(gl)}</b>`, ...Object.keys(ZHI).map(z => Saju.COUPLE[g][z] ? Saju.COUPLE[g][z].map(E).join('<br>') : '<small class="muted">(불가능: 천간합은 음양이 다른 짝)</small>')]))}
+    <h3>+ 추가 그룹 (맞는 그룹을 다 모아 위 칸과 합쳐서 고름) · ${Saju.COUPLE_ADD.length}개</h3>
+    ${table(['그룹', '커플 별명 ({A1}{A2} = 두 사람 띠)'], Saju.COUPLE_ADD.map(([l, r, a]) => [E(l) + rule(r), a.map(E).join(' · ')]))}
+    <h3>점수·MBTI 특별 조합 (맞으면 위 표와 추가 그룹 대신 이것만)</h3>
     ${table(['조건', '커플 별명'], Saju.COUPLE_X.map(([l, , a]) => [E(l), a.map(E).join(' · ')]))}
-    <h2>3. 내 사주 공유 카톡 제목 / 설명</h2>
-    <p class="hint">{Y} 올해 별, {T} 오늘 별, {M} MBTI 자리</p>
-    ${table(['조건', '제목', '설명'], MY_HOOKS.map(h => [E(h[0]), `<b>${E(h[2])}</b>`, E(h[3])]))}
-    <h2>4. 궁합 공유 카톡 제목 / 설명</h2>
-    <p class="hint">{N} 점수, {K} 커플 별명 자리. 70점 밑은 제목에 점수를 안 씀</p>
-    ${table(['조건', '제목', '설명'], MATCH_HOOKS.map(h => [E(h[0]), `<b>${E(h[2])}</b>`, E(h[3])]))}
+    <h2>3. 내 사주 공유 카톡 제목 / 설명 · ${Saju.SHARE_MY.length}개</h2>
+    <p class="hint">{Y} 올해 별 · {T} 오늘 별 · {M} MBTI · {NICK} 별명 · {IMG} 일간 이미지 · {ANI} 띠 · {SEASON} 태어난 계절 · {THEME} 올해 운</p>
+    ${table(['조건', '제목', '설명'], Saju.SHARE_MY.map(h => [E(h[0]) + rule(h[1]), `<b>${E(h[2])}</b>`, E(h[3])]))}
+    <h2>4. 궁합 공유 카톡 제목 / 설명 · ${Saju.SHARE_MATCH.length}개</h2>
+    <p class="hint">{N} 점수(70점 밑은 안 씀) · {K} 커플 별명 · {A1}{A2} 두 사람 띠 · {IMG1}{IMG2} 두 사람 일간 이미지</p>
+    ${table(['조건', '제목', '설명'], Saju.SHARE_MATCH.map(h => [E(h[0]) + rule(h[1]), `<b>${E(h[2])}</b>`, E(h[3])]))}
     <h2>5. 그림 카드 예시 (말풍선 흉내)</h2><p class="hint" id="galprog">그리는 중…</p><div class="cards" id="galcards"></div>`;
 
   // 예시 사주 찾기 (무작위)
