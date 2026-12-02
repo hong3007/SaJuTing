@@ -476,9 +476,9 @@ function once(k) {
 // 결과 통계: 나온 일주(60갑자 순번)와 MBTI만 센다. 생일·사주 8글자는 보내지 않는다
 const hitResult = p => { const { g, z } = p.saju.pillars[2]; hit('ilju:' + Saju.iljuIndex(g, z)); if (p.mbti) hit('mbti:' + p.mbti); };
 if (once('visit')) hit('visit');
-// 어디서 왔는지 (2026-12-02 블로그 효과 재기): 링크 끝에 ?from=blog / insta / threads / kakao(직접 올린 카톡 링크)를 붙여 올린다. 정해진 이름만 셈
+// 어디서 왔는지 (2026-12-02 블로그 효과 재기): 링크 끝에 ?from=blog / insta / kakao(직접 올린 카톡 링크)를 붙여 올린다. 정해진 이름만 셈
 const FROM = new URLSearchParams(location.search).get('from');
-if (/^(blog|insta|threads|kakao)$/.test(FROM) && once('from:' + FROM)) hit('from:' + FROM);
+if (/^(blog|insta|kakao)$/.test(FROM) && once('from:' + FROM)) hit('from:' + FROM);
 function load() { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } }
 function save(v) { try { v ? localStorage.setItem(STORE, JSON.stringify(v)) : localStorage.removeItem(STORE); } catch {} }
 function msg(text, bad) {
@@ -1119,7 +1119,7 @@ async function adminCall(act, val) {
     ` · 카카오 로그인 기록 ${t.auth_users ?? '-'} · 가입 횟수 기록 ${t.register_log}건` +
     (t.db_bytes ? ` · 용량 ${(t.db_bytes / 1048576).toFixed(1)}MB / 500MB (${(t.db_bytes / 5242880).toFixed(1)}%)` : '') +
     (r.hits ? '\n로그인 없이 집계 (오늘 / 누적): ' + [['visit', '방문'], ['peek', '연애 사주 봄'], ['share', '공유 버튼'], ['friend', '공유 링크로 들어옴'], ['login', '카카오 버튼'],
-      ['from:blog', '블로그에서 옴'], ['from:insta', '인스타에서 옴'], ['from:threads', '스레드에서 옴'], ['from:kakao', '카카오톡에서 옴']]
+      ['from:blog', '블로그'], ['from:insta', '인스타'], ['from:kakao', '카톡']]
       .map(([k, name]) => `${name} ${r.hits[k]?.today ?? 0} / ${r.hits[k]?.total ?? 0}`).join(' · ') +
       top('많이 나온 일주', 'ilju:', i => '갑을병정무기경신임계'[i % 10] + '자축인묘진사오미신유술해'[i % 12]) + top('MBTI', 'mbti:', x => x) : '');
   const day = d => new Date(d).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
